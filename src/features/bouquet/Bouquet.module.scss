@@ -210,6 +210,11 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: var(--font-display, #{$font-display});
   font-size: 1.08rem;
   line-height: 1.55;
+
+  // El lugar, la hora y su nombre (lo que escribe Juan) resaltan en la frase.
+  strong {
+    font-weight: 700;
+  }
 }
 
 .ticket {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { normalizePath, sectionOf } from "./activity";
 import {
-  BOUQUETS, bouquetDayKey, bouquetPath, fillBouquetMessage, isBouquetRecipient, normalizeBouquet,
-  normalizeBouquetNote, parseBouquetPath,
+  BOUQUETS, bouquetDayKey, bouquetPath, fillBouquetMessage, highlight, isBouquetRecipient, normalizeBouquet,
+  normalizeBouquetNote, parseBouquetPath, splitHighlights,
 } from "./bouquets";
 import { SPECIAL_DAY_IDS, bouquetWindowAt, msUntilBouquetChange, normalizeSpecialDays } from "./specialDays";
 
@@ -100,5 +100,19 @@ describe("ramo de flores", () => {
       expect(msUntilBouquetChange(config, new Date(2027, 2, 6, 20, 0))).toBe(60 * 60 * 1000);
       expect(msUntilBouquetChange(config, new Date(2027, 2, 6, 22, 0))).toBe(2 * 60 * 60 * 1000);
     });
+  });
+
+  it("lo que escribe Juan sale resaltado (negrita) sin dejar marcas", () => {
+    const text = `Te espero en ${highlight("el Juan Pablo")} a las ${highlight("9:00 a. m")}${highlight("")}.`;
+    expect(splitHighlights(text)).toEqual([
+      { text: "Te espero en ", bold: false },
+      { text: "el Juan Pablo", bold: true },
+      { text: " a las ", bold: false },
+      { text: "9:00 a. m", bold: true },
+      { text: ".", bold: false },
+    ]);
+    expect(splitHighlights("sin datos")).toEqual([{ text: "sin datos", bold: false }]);
+    expect(splitHighlights(fillBouquetMessage("{nombre}, en {lugar}", { place: highlight("casa"), time: "", name: highlight("Cami") }))
+      .filter((p) => p.bold).map((p) => p.text)).toEqual(["Cami", "casa"]);
   });
 });

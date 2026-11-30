@@ -570,7 +570,8 @@ En **🎨 Apariencia → Fechas especiales**:
    11 p. m.), o sólo el día desde la medianoche. La víspera la notita dice
    «mañana cumples años» y la hora sale como «Mañana, 9:00 a. m.».
    En cada fecha, **💐 Ramo** deja poner el **Lugar**, la **Hora** y, si
-   quieres, un **Mensaje propio** (con `{lugar}`, `{hora}` y `{nombre}`);
+   quieres, un **Mensaje propio** (con `{lugar}`, `{hora}` y `{nombre}`;
+   en la notita esos datos salen en negrita);
    esa notita se guarda con **Guardar la notita**. **Ver el ramo 💐** te lo
    muestra ya mismo, sin que cuente en la actividad. Es sorpresa: no sale en
    las novedades.

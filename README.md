@@ -220,7 +220,7 @@ sale una animación a pantalla completa: un brillo con «Tengo algo para ti…»
 sube un ramo envuelto en papel, se dibujan los tallos, brotan las hojas, cada
 flor se abre a su turno entre pétalos que caen, y aparece una notita con una
 invitación pícara de Juan («Te espero en… Ponte linda, lleva tu mejor actitud y
-déjate atender en todos los aspectos… 😏»), el lugar y la hora, por qué esas
+déjate atender en todos los aspectos… 😏», con el lugar, la hora y su nombre en negrita), el lugar y la hora, por qué esas
 flores y la firma. Las flores van por su significado: 🎂 gerberas (alegría) en
 su cumpleaños, peonías (amor que dura) en el aniversario, rosas rojas (amor
 apasionado) en San Valentín, girasoles (lealtad y admiración) en Amor y
