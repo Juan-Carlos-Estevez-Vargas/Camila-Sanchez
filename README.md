@@ -191,7 +191,9 @@ coinciden dos, gana el cumpleaños. En **Super → Apariencia → Fechas especia
 se escribe su nombre y su fecha de cumpleaños (o se toma del perfil de su
 cuenta), se apaga cualquier fecha o todas, y **Ver cómo se ve** muestra cada
 tema ya mismo en esa pestaña (`/?tema=halloween`, se quita con *Quitar vista
-previa*). Se guarda dentro de `site_settings.effects`, así que no necesita
+previa*). Apenas se cambia algo, abajo queda fija la barra **Tienes cambios
+sin guardar** con **Guardar cambios** y **Descartar** (y el navegador avisa si
+se cierra la pestaña sin guardar). Se guarda dentro de `site_settings.effects`, así que no necesita
 migración ([diagramas](docs/DIAGRAMAS.md#temas-de-fechas-especiales)).
 
 **Música en las fechas especiales.** Cada fecha suena con una música suave de

@@ -90,6 +90,8 @@ export const superAdmin = {
     saved: "Apariencia guardada 🎨",
     reset: "Restablecer",
     save: "Guardar cambios",
+    unsaved: "Tienes cambios sin guardar ✏️",
+    discard: "Descartar",
     palettes: "Paletas listas",
     palettesHint: "Son los colores de la página: los ve quien entra sin cuenta y quien no eligió los suyos. Cada persona cambia los que ve ella en Mi cuenta → Mis colores.",
     colors: "Colores",
