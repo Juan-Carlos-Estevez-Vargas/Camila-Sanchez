@@ -1083,7 +1083,9 @@ flowchart TD
   T["Temporizador: msUntilBouquetChange()<br/>a la hora de la víspera y a la medianoche"] --> D
 ```
 
-La animación (`BouquetReveal.tsx`, una sola línea de tiempo en CSS):
+La animación (`BouquetReveal.tsx`, una sola línea de tiempo en CSS). En la
+notita, el lugar, la hora y el nombre van en negrita: `highlight()` los marca
+con caracteres invisibles y `splitHighlights()` los convierte en `<strong>`.
 
 ```mermaid
 sequenceDiagram

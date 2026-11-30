@@ -13,7 +13,7 @@
  */
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { BOUQUETS, fillBouquetMessage, type BouquetNote } from "@/domain/bouquets";
+import { BOUQUETS, fillBouquetMessage, highlight, splitHighlights, type BouquetNote } from "@/domain/bouquets";
 import type { SpecialDayId } from "@/domain/specialDays";
 import { useT } from "@/i18n";
 import { useReducedMotion } from "@/ui/motion";
@@ -77,9 +77,12 @@ export default function BouquetReveal({ dayId, eve, note, name, signature, onClo
   const place = note?.place.trim() ?? "";
   const time = note?.time.trim() ?? "";
   const custom = note?.message.trim() ?? "";
-  const message = custom
-    ? fillBouquetMessage(custom, { place, time, name })
-    : t.invites[dayId]({ where: t.where({ place, time }), name, eve });
+  // Lo que escribe Juan (lugar, hora, nombre) sale en negrita dentro de la nota.
+  // La hora va sin su punto final («8 p. m.»): la frase ya trae el suyo.
+  const bold = { place: highlight(place), time: highlight(time.replace(/\.+$/, "")), name: highlight(name) };
+  const message = splitHighlights(custom
+    ? fillBouquetMessage(custom, bold)
+    : t.invites[dayId]({ where: t.where(bold), name: bold.name, eve }));
   const sign = signature.trim() ? t.signedBy(signature.trim()) : t.defaultSignature;
 
   return createPortal(
@@ -124,7 +127,7 @@ export default function BouquetReveal({ dayId, eve, note, name, signature, onClo
           <h2 id={titleId} className={styles.noteTitle}>
             <SingleFlower style={style} size={34} /> {t.forName(name)}
           </h2>
-          <p className={styles.message}>{message}</p>
+          <p className={styles.message}>{message.map((part, k) => (part.bold ? <strong key={k}>{part.text}</strong> : part.text))}</p>
           <dl className={styles.ticket}>
             <div><dt>📍 {t.placeLabel}</dt><dd>{place || t.soon}</dd></div>
             <div><dt>🕗 {t.timeLabel}</dt><dd>{eve ? (time ? t.tomorrowAt(time) : t.tomorrow) : (time || t.today)}</dd></div>

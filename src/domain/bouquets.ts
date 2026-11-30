@@ -193,6 +193,31 @@ export function bouquetDayKey(dayId: SpecialDayId, now: Date = new Date()): stri
   return `${dayId}:${d}`;
 }
 
+/**
+ * Marcas invisibles (uso privado de Unicode) alrededor de lo que Juan escribe
+ * (lugar, hora, nombre) para que la nota lo pinte en negrita sin que las
+ * traducciones tengan que saber de HTML.
+ */
+const MARK_OPEN = "\uE000";
+const MARK_CLOSE = "\uE001";
+
+/** Envuelve un dato editable para resaltarlo; vacío queda vacío. */
+export const highlight = (value: string): string => (value ? `${MARK_OPEN}${value}${MARK_CLOSE}` : "");
+
+/** Parte un texto con marcas en trozos normales y resaltados (y quita las marcas). */
+export function splitHighlights(text: string): { text: string; bold: boolean }[] {
+  const parts: { text: string; bold: boolean }[] = [];
+  const re = new RegExp(`${MARK_OPEN}([^${MARK_CLOSE}]*)${MARK_CLOSE}`, "g");
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index), bold: false });
+    if (m[1]) parts.push({ text: m[1], bold: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), bold: false });
+  return parts.map((p) => ({ ...p, text: p.text.replace(new RegExp(`[${MARK_OPEN}${MARK_CLOSE}]`, "g"), "") }));
+}
+
 /** Cambia {lugar}, {hora} y {nombre} en un mensaje propio. */
 export function fillBouquetMessage(template: string, values: { place: string; time: string; name: string }): string {
   return template
