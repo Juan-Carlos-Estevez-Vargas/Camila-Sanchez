@@ -91,6 +91,8 @@ export const superAdmin: Messages["superAdmin"] = {
     saved: "Aparência salva 🎨",
     reset: "Restaurar",
     save: "Salvar alterações",
+    unsaved: "Você tem alterações não salvas ✏️",
+    discard: "Descartar",
     palettes: "Paletas prontas",
     palettesHint: "São as cores da página: quem entra sem conta e quem não escolheu as suas vê essas. Cada pessoa muda as que vê em Minha conta → Minhas cores.",
     colors: "Cores",

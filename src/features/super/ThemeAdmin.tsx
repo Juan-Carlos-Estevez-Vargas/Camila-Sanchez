@@ -4,6 +4,7 @@ import { DEFAULT_EFFECTS, DEFAULT_THEME, FONT_OPTIONS, normalizeEffects, normali
 import { applyPalette, matchPalette } from "@/domain/palettes";
 import type { EffectsConfig, ThemeTokens } from "@/domain/types";
 import { AdminPage } from "@/features/admin/AdminLayout";
+import { SaveBar } from "@/features/admin/SaveBar";
 import { useSaver } from "@/features/admin/useSaver";
 import { useBackend } from "@/state/BackendContext";
 import { useContentStore, useSiteContent } from "@/state/SiteContentStore";
@@ -123,6 +124,9 @@ export default function ThemeAdmin() {
 
       <SpecialDaysCard value={fx.specialDays} relationshipStart={anniversaryStart(content.settings)} ended={relationshipEnded(content.settings)}
         profiles={profiles ?? []} onChange={(specialDays) => setFx({ specialDays })} />
+
+      <SaveBar dirty={!!theme || !!effects} busy={busy} message={tx.unsaved} saveLabel={tx.save} discardLabel={tx.discard}
+        onSave={() => void save()} onDiscard={() => { setTheme(null); setEffects(null); setEmojiText(null); }} />
     </AdminPage>
   );
 }

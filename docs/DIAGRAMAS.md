@@ -1037,7 +1037,8 @@ sequenceDiagram
   P->>Y: abre la búsqueda en otra pestaña
   J->>P: pega los enlaces (uno por línea)
   P->>P: parseSongLines(): guarda los que sirven, marca los demás
-  J->>DB: Guardar cambios
+  P-->>J: barra fija abajo «Tienes cambios sin guardar» (SaveBar)
+  J->>DB: Guardar cambios (en la barra o arriba)
   C->>C: abre la página ese día, toca la pantalla
   C->>Y: suena el video (youtube-nocookie) y al terminar el siguiente
 ```

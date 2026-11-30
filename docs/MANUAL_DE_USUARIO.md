@@ -574,7 +574,10 @@ En **🎨 Apariencia → Fechas especiales**:
    esa notita se guarda con **Guardar la notita**. **Ver el ramo 💐** te lo
    muestra ya mismo, sin que cuente en la actividad. Es sorpresa: no sale en
    las novedades.
-7. Pulsa **Guardar cambios**.
+7. Pulsa **Guardar cambios**. Apenas cambias algo (una canción, el nombre de
+   la cumpleañera, la fecha…), abajo aparece la barra **Tienes cambios sin
+   guardar** con **Guardar cambios** y **Descartar**, así no tienes que subir
+   hasta arriba. Si cierras la pestaña sin guardar, el navegador te avisa.
 
 El aniversario usa la fecha de **⚙️ Ajustes del sitio → Fecha en que empezó
 todo**. Si en **Fecha en que terminó** hay una fecha, el aniversario ya no se
