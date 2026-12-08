@@ -33,7 +33,7 @@ export const dedications: Messages["dedications"] = {
     messagePlaceholder: "Escreva o que você sente…",
     date: "Data que lembra",
     photos: "Fotos",
-    addPhotos: "+ Adicionar fotos",
+    addPhotos: "+ Adicionar fotos ou vídeos",
     removePhoto: "Tirar foto",
     replacePhoto: "Trocar foto",
     photoReplaced: "Foto trocada 💖",

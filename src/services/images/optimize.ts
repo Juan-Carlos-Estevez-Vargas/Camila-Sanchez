@@ -28,6 +28,12 @@ export interface OptimizedImage {
   /** Tamaño de la foto original (para avisar si tiene baja resolución). */
   sourceWidth: number;
   sourceHeight: number;
+  /** "video" si es un video optimizado (full es el MP4/WebM y thumb su portada). */
+  kind?: "image" | "video";
+  /** Extensión de la miniatura si no es la misma del archivo (la portada .webp de un .mp4). */
+  thumbExtension?: string;
+  /** Duración del video, en segundos. */
+  durationSec?: number;
 }
 
 type AnyCanvas = OffscreenCanvas | HTMLCanvasElement;

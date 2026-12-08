@@ -1,4 +1,6 @@
 /** Piezas compartidas por el listado y la página de cada lista. */
+import { isVideoPath } from "@/domain/media";
+import { MediaView } from "@/ui/Media";
 import { useEffect, useState } from "react";
 import { dueLabel, dueState, LIST_EMOJIS, TASK_STATUSES, timelinessLabel, timelinessOf } from "@/domain/lists";
 import type { IsoDate, TaskStatus, TodoItem } from "@/domain/types";
@@ -120,7 +122,7 @@ export function ImageViewer({ path, onClose }: { path: string; onClose(): void }
   return (
     <Modal title={t.lists.photo} wide onClose={onClose}>
       <div className="list-photo-viewer">
-        {url ? <img src={url} alt={t.lists.photoAlt} /> : <p className="muted">{t.common.loadingEllipsis}</p>}
+        {url ? <MediaView src={url} video={isVideoPath(path)} alt={t.lists.photoAlt} autoPlay /> : <p className="muted">{t.common.loadingEllipsis}</p>}
       </div>
     </Modal>
   );

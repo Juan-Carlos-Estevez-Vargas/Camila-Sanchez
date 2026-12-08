@@ -40,7 +40,7 @@ $glass: rgba(255, 255, 255, 0.12);
     max-height: 100%;
     animation: pop-in 0.35s $ease;
 
-    img {
+    img, video {
       max-height: calc(100dvh - 260px);
       max-width: min(100%, 1100px);
       object-fit: contain;

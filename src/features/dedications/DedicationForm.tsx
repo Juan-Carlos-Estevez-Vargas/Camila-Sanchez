@@ -2,6 +2,9 @@
  * Escribir una dedicatoria (con fotos y canciones de una vez) y cambiar el
  * texto de una ya enviada.
  */
+import { isVideoFile } from "@/domain/media";
+import { PlayBadge } from "@/ui/Media";
+import { MEDIA_ACCEPT } from "@/domain/media";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { DEDICATION_EMOJIS, MAX_DEDICATION_PHOTOS, MAX_DEDICATION_SONGS } from "@/domain/dedications";
@@ -11,7 +14,7 @@ import type { Dedication, DedicationPhoto, Profile } from "@/domain/types";
 import type { Backend, DedicationInput } from "@/data/ports";
 import { useT } from "@/i18n";
 import { ImageProcessor } from "@/services/images/ImageProcessor";
-import { isImageFile } from "@/services/images/bulk";
+import { isMediaFile } from "@/services/images/bulk";
 import { useBackend } from "@/state/BackendContext";
 import { useToast } from "@/state/ToastContext";
 import { Field } from "@/ui/Field";
@@ -78,7 +81,7 @@ export async function uploadPhotos(backend: Backend, processor: ImageProcessor, 
     try {
       const image = await processor.process(file);
       await backend.dedications.addPhoto(dedicationId, {
-        full: image.full, thumb: image.thumb, extension: image.extension, width: image.width, height: image.height,
+        full: image.full, thumb: image.thumb, extension: image.extension, thumbExtension: image.thumbExtension, width: image.width, height: image.height,
       });
     } catch {
       failed++;
@@ -92,7 +95,7 @@ export async function uploadPhotos(backend: Backend, processor: ImageProcessor, 
 export async function replaceDedicationPhoto(backend: Backend, processor: ImageProcessor, photo: DedicationPhoto, file: File): Promise<DedicationPhoto> {
   const image = await processor.process(file);
   return backend.dedications.replacePhoto(photo, {
-    full: image.full, thumb: image.thumb, extension: image.extension, width: image.width, height: image.height,
+    full: image.full, thumb: image.thumb, extension: image.extension, thumbExtension: image.thumbExtension, width: image.width, height: image.height,
   });
 }
 
@@ -102,6 +105,8 @@ export async function replaceDedicationPhoto(backend: Backend, processor: ImageP
  * imagen (nunca como HTML ni como script).
  */
 function previewUrl(file: File): string {
+  // Un video se ve como video (mp4 si el teléfono no dice el tipo).
+  if (isVideoFile(file)) return URL.createObjectURL(new Blob([file], { type: /^video\/[a-z0-9.+-]+$/i.test(file.type) ? file.type : "video/mp4" }));
   const type = /^image\/[a-z0-9.+-]+$/i.test(file.type) && file.type !== "image/svg+xml" ? file.type : "image/jpeg";
   return URL.createObjectURL(new Blob([file], { type }));
 }
@@ -121,14 +126,14 @@ export function NewDedicationModal({ people, onClose }: { people: Profile[]; onC
   const [swapping, setSwapping] = useState<number | null>(null);
   // Fotos chicas (se notan al cargar la vista previa): se avisa para cambiarlas.
   const [small, setSmall] = useState<Map<string, string>>(new Map());
-  const processor = useMemo(() => new ImageProcessor(DEDICATION_IMAGE_OPTIONS), []);
+  const processor = useMemo(() => new ImageProcessor(DEDICATION_IMAGE_OPTIONS, { video: true }), []);
   useEffect(() => () => processor.dispose(), [processor]);
   const previews = useMemo(() => photos.map(previewUrl), [photos]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   const busy = progress !== null;
 
   const addPhotos = (files: FileList | null) => {
-    const images = [...(files ?? [])].filter(isImageFile);
+    const images = [...(files ?? [])].filter(isMediaFile);
     const room = MAX_DEDICATION_PHOTOS - photos.length;
     if (images.length > room) toast.error(t.tooManyPhotos(MAX_DEDICATION_PHOTOS));
     setPhotos((p) => [...p, ...images.slice(0, Math.max(room, 0))]);
@@ -137,7 +142,7 @@ export function NewDedicationModal({ people, onClose }: { people: Profile[]; onC
 
   const swapPhoto = (file: File | undefined) => {
     if (swapInput.current) swapInput.current.value = "";
-    if (file && isImageFile(file) && swapping !== null) setPhotos((p) => p.map((f, i) => (i === swapping ? file : f)));
+    if (file && isMediaFile(file) && swapping !== null) setPhotos((p) => p.map((f, i) => (i === swapping ? file : f)));
     setSwapping(null);
   };
 
@@ -195,7 +200,9 @@ export function NewDedicationModal({ people, onClose }: { people: Profile[]; onC
           <div className="ded-thumbs">
             {previews.map((url, i) => (
               <div key={url} className="ded-thumbs__item">
-                <img src={url} alt="" onLoad={(e) => checkSize(url, e.currentTarget)} />
+                {photos[i] && isVideoFile(photos[i]!)
+                  ? <><video src={url} muted playsInline preload="metadata" /><PlayBadge /></>
+                  : <img src={url} alt="" onLoad={(e) => checkSize(url, e.currentTarget)} />}
                 {small.has(url) && <span className="ded-thumbs__lowres" title={small.get(url)} role="img" aria-label={`${t.lowRes}. ${small.get(url)}`}>⚠️</span>}
                 <button type="button" className="ded-thumbs__swap" aria-label={t.replacePhoto} title={t.replacePhoto} disabled={busy}
                   onClick={() => { setSwapping(i); swapInput.current?.click(); }}>🔄</button>
@@ -207,8 +214,8 @@ export function NewDedicationModal({ people, onClose }: { people: Profile[]; onC
               <button type="button" className="ded-thumbs__add" disabled={busy} onClick={() => fileInput.current?.click()}>{t.addPhotos}</button>
             )}
           </div>
-          <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => addPhotos(e.target.files)} />
-          <input ref={swapInput} type="file" accept="image/*" hidden onChange={(e) => swapPhoto(e.target.files?.[0])} />
+          <input ref={fileInput} type="file" accept={MEDIA_ACCEPT} multiple hidden onChange={(e) => addPhotos(e.target.files)} />
+          <input ref={swapInput} type="file" accept={MEDIA_ACCEPT} hidden onChange={(e) => swapPhoto(e.target.files?.[0])} />
         </section>
 
         <section className="stack" aria-labelledby="new-dedication-songs">

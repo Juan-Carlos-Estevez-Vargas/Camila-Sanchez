@@ -13,6 +13,8 @@ export const chat = {
   stickerPreview: (emoji: string, text: string) => `${emoji} Sticker «${text}»`,
   photoPreview: "📷 Foto",
   photoWithCaption: (caption: string) => `📷 Foto: ${caption}`,
+  videoPreview: "🎥 Video",
+  videoWithCaption: (caption: string) => `🎥 Video: ${caption}`,
   deleted: "🚫 Se eliminó este mensaje",
   stickers: {
     "te-amo": "Te amo",
@@ -193,7 +195,7 @@ export const chat = {
     drafts: "Fotos para enviar",
     draftPreview: (name: string) => `Vista previa de ${name}`,
     removeDraft: (name: string) => `Quitar ${name}`,
-    attach: "Enviar fotos",
+    attach: "Enviar fotos o videos",
     editLabel: "Edita el mensaje",
     writeLabel: "Escribe un mensaje",
     editPlaceholder: "Edita tu mensaje…",

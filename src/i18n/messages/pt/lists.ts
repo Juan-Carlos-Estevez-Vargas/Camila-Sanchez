@@ -149,6 +149,6 @@ export const lists: Messages["lists"] = {
     viewPhoto: "Ver foto em tamanho grande",
     removePhoto: "Tirar foto",
     uploading: "Enviando foto",
-    addPhotos: "Adicionar fotos",
+    addPhotos: "Adicionar fotos ou vídeos",
   },
 };

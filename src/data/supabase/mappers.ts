@@ -248,7 +248,8 @@ const toLastMessage = (v: unknown): ChatLastMessage | null => {
   const r = v as Row;
   return {
     id: str(r.id), senderId: str(r.sender_id), kind: toChatKind(r.kind), body: str(r.body),
-    sticker: strOrNull(r.sticker), createdAt: str(r.created_at), deleted: Boolean(r.deleted_at),
+    sticker: strOrNull(r.sticker), image: r.image_path ? { path: str(r.image_path) } : null,
+    createdAt: str(r.created_at), deleted: Boolean(r.deleted_at),
   };
 };
 

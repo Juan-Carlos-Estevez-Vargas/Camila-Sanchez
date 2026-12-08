@@ -140,6 +140,31 @@ escucha `beforeinstallprompt` (`src/services/pwa/install.ts`) para ofrecer
    unos 160 KB) y van al bucket privado `avatars`, en la carpeta de cada
    persona.
 
+### Videos
+
+1. `domain/media.ts` decide qué es un video: al elegirlo, por su tipo
+   (`video/*`) o extensión (`.mov`, `.mp4`, `.webm`…); ya guardado, por la
+   ruta (`isVideoPath`: termina en `.mp4` o `.webm`). Así no hacen falta
+   columnas nuevas: un video es una foto más cuya miniatura es la portada.
+2. `ImageProcessor` (creado con `{ video: true }` en álbum, carga masiva,
+   chat, tareas y dedicatorias; el avatar no) manda los videos a
+   `services/video/optimizeVideo.ts`, de a uno a la vez.
+3. `videoSizing.ts` (`planVideo`) elige 720p, hasta 30 fps y un bitrate que
+   depende de la duración para no pasar de 45 MB; si no cabe, avisa que el
+   video es muy largo (unos 5 minutos como máximo).
+4. `optimizeVideo` carga Mediabunny sólo en ese momento (chunk aparte, fuera
+   del precache del service worker) y convierte con WebCodecs a MP4 (H.264 +
+   AAC u Opus) o, si no hay H.264, a WebM (VP9), sin metadatos. La portada sale
+   de un cuadro del video y pasa por el worker de fotos (WebP). Sin WebCodecs,
+   se sube el original sólo si ya es MP4/WebM de 45 MB o menos.
+5. Los backends guardan `id.mp4` (o `.webm`) y `id.thumb.webp`
+   (`thumbExtension`). `ui/Media.tsx` (`MediaView`, `PlayBadge`) dibuja un
+   `<video controls>` en los visores y un ▶ sobre las miniaturas.
+6. En Supabase, `20261208000100_videos.sql` sube los buckets a 50 MB con
+   `video/mp4` y `video/webm`, acepta `.mp4|.webm` en las reglas de rutas,
+   hace que el aviso del chat diga «🎥 Video» y agrega la ruta del archivo al
+   último mensaje de `chat_inbox()`.
+
 ### Perfil
 
 `/cuenta/perfil` (`features/auth/ProfilePage.tsx`) guarda nombre, frase,

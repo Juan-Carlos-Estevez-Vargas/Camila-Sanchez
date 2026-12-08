@@ -154,7 +154,7 @@ export function createDemoDedications(deps: DemoDedicationsDeps): DedicationsRep
       }
       const id = uuid();
       const path = `dedications/${dedicationId}/${id}.${image.extension}`;
-      const thumbPath = `dedications/${dedicationId}/${id}.thumb.${image.extension}`;
+      const thumbPath = `dedications/${dedicationId}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
       await idbSet(path, image.full);
       await idbSet(thumbPath, image.thumb);
       const photo: DedicationPhoto = {
@@ -169,7 +169,7 @@ export function createDemoDedications(deps: DemoDedicationsDeps): DedicationsRep
       own(photo.dedicationId);
       const id = uuid();
       const path = `dedications/${photo.dedicationId}/${id}.${image.extension}`;
-      const thumbPath = `dedications/${photo.dedicationId}/${id}.thumb.${image.extension}`;
+      const thumbPath = `dedications/${photo.dedicationId}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
       await idbSet(path, image.full);
       await idbSet(thumbPath, image.thumb);
       const current = deps.state().dedicationPhotos.find((p) => p.id === photo.id);

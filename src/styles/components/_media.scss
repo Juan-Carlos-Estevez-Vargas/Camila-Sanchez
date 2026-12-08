@@ -1,0 +1,33 @@
+@use "../abstracts" as *;
+
+// ▶ sobre la miniatura de un video (ui/Media.tsx → PlayBadge). El contenedor
+// de la miniatura queda relativo solo, sin tocar cada cuadrícula.
+:where(*):has(> .media-play) {
+  position: relative;
+}
+
+.media-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: clamp(0.7rem, 2.2vw, 1rem);
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(2px);
+
+  > span {
+    margin-left: 0.15em; // el triángulo se ve centrado
+  }
+}
+
+video {
+  max-width: 100%;
+  background: #000;
+}

@@ -18,6 +18,9 @@ export const ui = {
     failed: (n: number) => ` · ${n} con problemas`,
     remaining: (time: string) => `Falta ${time}`,
   },
+  media: {
+    video: "Video",
+  },
   upload: {
     checking: "Revisando la foto",
     duplicate: "Ya estaba en el álbum",
@@ -29,6 +32,12 @@ export const ui = {
     notImage: "Ese archivo no es una imagen.",
     tooBig: "La imagen pesa más de 40 MB.",
     workerStopped: "El optimizador de imágenes se detuvo. Inténtalo otra vez.",
+    notMedia: "Ese archivo no es una foto ni un video.",
+    cantOpenVideo: "No pude abrir este video. Prueba con uno MP4 o MOV del celular.",
+    cantOptimizeVideo: "No pude optimizar este video en este navegador. Prueba desde Chrome o con un video más corto.",
+    videoTooLong: (minutes: number) => `El video es muy largo: sube uno de hasta ${minutes} minutos.`,
+    videoTooBig: "El video pesa más de 2 GB.",
+    optimizingVideo: (pct: number) => `Optimizando el video (${pct} %)`,
   },
   queue: {
     waiting: "En espera",

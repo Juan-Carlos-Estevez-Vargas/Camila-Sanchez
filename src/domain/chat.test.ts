@@ -68,6 +68,8 @@ describe("citas y conexiones", () => {
   it("las fotos y los stickers se citan con un texto corto", () => {
     expect(messagePreview({ kind: "image", body: "" })).toBe("📷 Foto");
     expect(messagePreview({ kind: "image", body: "mira  esto" })).toBe("📷 Foto: mira esto");
+    expect(messagePreview({ kind: "image", body: "", image: { path: "u/v.mp4" } })).toBe("🎥 Video");
+    expect(messagePreview({ kind: "image", body: "mira", image: { path: "u/v.webm" } })).toBe("🎥 Video: mira");
     expect(messagePreview({ kind: "sticker", body: "", sticker: "te-amo" })).toBe("💖 Sticker «Te amo»");
     expect(messagePreview({ kind: "sticker", body: "", sticker: "ya-no-existe" })).toBe("✨ Sticker «Sticker»");
     expect(messagePreview({ kind: "text", body: "hola" })).toBe("hola");

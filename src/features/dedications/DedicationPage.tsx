@@ -2,6 +2,9 @@
  * /dedicatorias/:id — la dedicatoria como una carta: mensaje, fotos y sus
  * canciones para escucharlas. Quien la escribió la edita aquí mismo.
  */
+import { isVideoPath } from "@/domain/media";
+import { PlayBadge } from "@/ui/Media";
+import { MEDIA_ACCEPT } from "@/domain/media";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { MAX_DEDICATION_PHOTOS, MAX_DEDICATION_SONGS } from "@/domain/dedications";
@@ -10,7 +13,7 @@ import { buildPlaylist } from "@/domain/songs";
 import type { DedicationPhoto, DedicationSong } from "@/domain/types";
 import { useT } from "@/i18n";
 import { ImageProcessor } from "@/services/images/ImageProcessor";
-import { isImageFile } from "@/services/images/bulk";
+import { isMediaFile } from "@/services/images/bulk";
 import { isLowResolution } from "@/services/images/sizing";
 import { useAuth } from "@/state/AuthContext";
 import { useBackend } from "@/state/BackendContext";
@@ -47,7 +50,7 @@ export default function DedicationPage() {
   const swapInput = useRef<HTMLInputElement>(null);
   const [swapping, setSwapping] = useState<DedicationPhoto | null>(null);
   const [replacingId, setReplacingId] = useState<string | null>(null);
-  const processor = useMemo(() => new ImageProcessor(DEDICATION_IMAGE_OPTIONS), []);
+  const processor = useMemo(() => new ImageProcessor(DEDICATION_IMAGE_OPTIONS, { video: true }), []);
   useEffect(() => () => processor.dispose(), [processor]);
 
   const { data, loading, reload } = useAsync(
@@ -58,7 +61,7 @@ export default function DedicationPage() {
   const people = useRecipients(profiles, rolePermissions);
   const { fromTo } = usePeopleNames(profiles);
   // Una sola foto se ve grande: se usa la original en vez de la miniatura.
-  const shownPath = (p: { path: string; thumbPath: string }) => (item?.photos.length === 1 ? p.path : p.thumbPath);
+  const shownPath = (p: { path: string; thumbPath: string }) => (item?.photos.length === 1 && !isVideoPath(p.path) ? p.path : p.thumbPath);
   const thumbs = useDedicationMedia(item?.photos.map(shownPath) ?? []);
   const queue = useMemo(() => (item ? toPlayerTracks(buildPlaylist([item])) : []), [item]);
 
@@ -126,7 +129,7 @@ export default function DedicationPage() {
   };
 
   const addPhotos = async (files: FileList | null) => {
-    const images = [...(files ?? [])].filter(isImageFile);
+    const images = [...(files ?? [])].filter(isMediaFile);
     if (fileInput.current) fileInput.current.value = "";
     const room = MAX_DEDICATION_PHOTOS - photos.length;
     if (images.length > room) toast.error(t.form.tooManyPhotos(MAX_DEDICATION_PHOTOS));
@@ -144,7 +147,7 @@ export default function DedicationPage() {
     const photo = swapping;
     if (swapInput.current) swapInput.current.value = "";
     setSwapping(null);
-    if (!photo || !file || !isImageFile(file)) return;
+    if (!photo || !file || !isMediaFile(file)) return;
     setReplacingId(photo.id);
     await run(async () => {
       await replaceDedicationPhoto(backend, processor, photo, file);
@@ -201,8 +204,9 @@ export default function DedicationPage() {
               <div key={photo.id} className={`ded-photos__item${replacingId === photo.id ? " is-replacing" : ""}`} aria-busy={replacingId === photo.id}>
                 <button type="button" className="ded-photos__open" onClick={() => setViewing(photo.path)} aria-label={t.page.photoAlt(i + 1)}>
                   {thumbs.get(shownPath(photo)) ? <img src={thumbs.get(shownPath(photo))} alt="" loading="lazy" /> : <span aria-hidden>📷</span>}
+                  {isVideoPath(photo.path) && <PlayBadge />}
                 </button>
-                {editing && photo.width && photo.height && isLowResolution(photo.width, photo.height) && (
+                {editing && !isVideoPath(photo.path) && photo.width && photo.height && isLowResolution(photo.width, photo.height) && (
                   <span className="ded-photos__lowres" title={t.form.lowResHint(photo.width, photo.height)}>⚠️ {t.form.lowRes}</span>
                 )}
                 {editing && (
@@ -220,8 +224,8 @@ export default function DedicationPage() {
               <button type="button" className="ded-photos__add" onClick={() => fileInput.current?.click()}>{t.form.addPhotos}</button>
             )}
           </div>
-          <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
-          <input ref={swapInput} type="file" accept="image/*" hidden onChange={(e) => void replacePhoto(e.target.files?.[0])} />
+          <input ref={fileInput} type="file" accept={MEDIA_ACCEPT} multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
+          <input ref={swapInput} type="file" accept={MEDIA_ACCEPT} hidden onChange={(e) => void replacePhoto(e.target.files?.[0])} />
         </section>
       )}
 

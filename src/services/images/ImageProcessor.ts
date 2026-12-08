@@ -3,12 +3,18 @@
  * interfaz. El tamaño del pool se adapta a los núcleos del dispositivo (máx.
  * 3, para no agotar la memoria de un teléfono). Si el navegador no soporta
  * OffscreenCanvas en workers, cae al hilo principal (patrón Strategy).
+ *
+ * Con `{ video: true }` también acepta videos: los optimiza de a uno (pesan
+ * mucho en memoria) con services/video/optimizeVideo.ts y su portada pasa
+ * por este mismo pool como una foto más.
  */
 import { AppError } from "@/core/errors";
 import { domCanvasFactory, optimizeImage, type OptimizedImage } from "./optimize";
 import { DEFAULT_IMAGE_OPTIONS, type ImageOptions } from "./sizing";
 import type { WorkerRequest, WorkerResponse } from "./image.worker";
 import { msg } from "@/i18n/store";
+import { isVideoFile } from "@/domain/media";
+import type { VideoProgress } from "@/services/video/optimizeVideo";
 
 const MAX_INPUT_BYTES = 40 * 1024 * 1024;
 
@@ -34,8 +40,13 @@ export class ImageProcessor {
   private readonly inflight = new Map<number, Pending>();
   private seq = 0;
   private readonly useWorkers: boolean;
+  /** Los videos se optimizan de a uno: cada uno espera al anterior. */
+  private videoChain: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly options: ImageOptions = DEFAULT_IMAGE_OPTIONS) {
+  constructor(
+    private readonly options: ImageOptions = DEFAULT_IMAGE_OPTIONS,
+    private readonly media: { video?: boolean } = {},
+  ) {
     this.useWorkers =
       typeof Worker !== "undefined" &&
       typeof OffscreenCanvas !== "undefined" &&
@@ -47,8 +58,18 @@ export class ImageProcessor {
     return Math.max(1, Math.min(3, cores - 1));
   }
 
-  async process(file: File | Blob): Promise<OptimizedImage> {
-    if (file.type && !file.type.startsWith("image/")) throw new AppError(msg().ui.upload.notImage);
+  /** Optimiza una foto (o un video, si este procesador los acepta). */
+  async process(file: File | Blob, onProgress?: VideoProgress): Promise<OptimizedImage> {
+    if (file instanceof File && isVideoFile(file)) {
+      if (!this.media.video) throw new AppError(msg().ui.upload.notImage);
+      const run = this.videoChain.then(async () => {
+        const { optimizeVideo } = await import("@/services/video/optimizeVideo");
+        return optimizeVideo(file, this, onProgress);
+      });
+      this.videoChain = run.catch(() => undefined);
+      return run;
+    }
+    if (file.type && !file.type.startsWith("image/")) throw new AppError(this.media.video ? msg().ui.upload.notMedia : msg().ui.upload.notImage);
     if (file.size > MAX_INPUT_BYTES) throw new AppError(msg().ui.upload.tooBig);
     if (!this.useWorkers) {
       try {

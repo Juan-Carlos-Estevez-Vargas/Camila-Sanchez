@@ -8,6 +8,7 @@ export const LIBRARIES = [
   { name: "Supabase JS", license: "MIT", url: "https://github.com/supabase/supabase-js" },
   { name: "idb-keyval", license: "Apache 2.0", url: "https://github.com/jakearchibald/idb-keyval" },
   { name: "node-qrcode", license: "MIT", url: "https://github.com/soldair/node-qrcode" },
+  { name: "Mediabunny (optimiza los videos)", license: "MPL 2.0", url: "https://github.com/Vanilagy/mediabunny" },
 ] as const;
 
 export const FONTS = [...new Set([...FONT_OPTIONS.display, ...FONT_OPTIONS.body])];
@@ -54,7 +55,7 @@ export function Licenses() {
         </tbody>
       </table>
       <p>
-        Junto con sus dependencias (todas MIT, ISC, Apache 2.0 o 0BSD). Una prueba automática revisa que ninguna dependencia
+        Junto con sus dependencias (todas MIT, ISC, Apache 2.0 o 0BSD). Mediabunny se usa sin cambios y su código está publicado. Una prueba automática revisa que ninguna dependencia
         de la app tenga una licencia que no permita este uso.
       </p>
 

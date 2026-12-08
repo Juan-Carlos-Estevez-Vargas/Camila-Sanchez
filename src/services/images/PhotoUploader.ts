@@ -48,6 +48,7 @@ export async function replaceAlbumPhoto(backend: Backend, processor: ImageProces
     full: optimized.full,
     thumb: optimized.thumb,
     extension: optimized.extension,
+    thumbExtension: optimized.thumbExtension,
     width: optimized.width,
     height: optimized.height,
     sourceHash,
@@ -57,7 +58,7 @@ export async function replaceAlbumPhoto(backend: Backend, processor: ImageProces
 export class PhotoUploader {
   // 3 a la vez: mientras una foto se optimiza, otra sube y otra se guarda.
   private readonly queue = new TaskQueue<UploadResult>({ concurrency: 3, retries: 2 });
-  private readonly processor = new ImageProcessor();
+  private readonly processor = new ImageProcessor(undefined, { video: true });
 
   constructor(private readonly backend: Backend) {}
 
@@ -89,11 +90,13 @@ export class PhotoUploader {
             abortIfNeeded(signal);
 
             report(0.08, msg().ui.upload.optimizing);
-            const optimized = await this.processor.process(request.file);
+            // Un video avisa cuánto lleva (es lo que más tarda).
+            const optimized = await this.processor.process(request.file, (p) =>
+              report(0.08 + p * 0.37, msg().ui.upload.optimizingVideo(Math.round(p * 100))));
             abortIfNeeded(signal);
 
             report(0.45, msg().ui.upload.saving);
-            const uploaded = await this.backend.photos.upload(optimized.full, optimized.thumb, optimized.extension);
+            const uploaded = await this.backend.photos.upload(optimized.full, optimized.thumb, optimized.extension, optimized.thumbExtension);
 
             report(0.9, msg().ui.upload.finishing);
             const photo = await this.backend.photos.save({
@@ -113,7 +116,7 @@ export class PhotoUploader {
               photo,
               originalBytes: optimized.originalBytes,
               finalBytes: optimized.full.size,
-              lowResolution: isLowResolution(optimized.sourceWidth, optimized.sourceHeight),
+              lowResolution: optimized.kind !== "video" && isLowResolution(optimized.sourceWidth, optimized.sourceHeight),
             } as const;
           } catch (error) {
             // Si falla (o se reintenta), la huella no debe bloquear el siguiente intento.

@@ -118,8 +118,8 @@ export interface PhotoRepository {
   list(): Promise<Photo[]>;
   save(photo: Omit<Photo, "id" | "createdAt"> & { id?: Uuid }): Promise<Photo>;
   delete(photo: Photo): Promise<void>;
-  /** Sube el archivo optimizado y su miniatura. */
-  upload(full: Blob, thumb: Blob, extension: string): Promise<UploadedImage>;
+  /** Sube el archivo optimizado (foto o video) y su miniatura (de un video, su portada). */
+  upload(full: Blob, thumb: Blob, extension: string, thumbExtension?: string): Promise<UploadedImage>;
   /**
    * Cambia el archivo de una foto (mal cargada o de poca calidad) por otro y
    * conserva todo lo demás: texto, fecha, orden y los hitos que la usan.
@@ -203,6 +203,8 @@ export interface ReplacementImage {
   full: Blob;
   thumb: Blob;
   extension: string;
+  /** Extensión de la miniatura si difiere (la portada .webp de un video .mp4). */
+  thumbExtension?: string;
   width: number;
   height: number;
   /** Huella SHA-256 del original (para saltar repetidas en próximas cargas). */
@@ -213,6 +215,8 @@ export interface ChatImageUpload {
   full: Blob;
   thumb: Blob;
   extension: string;
+  /** Extensión de la miniatura si difiere (la portada .webp de un video .mp4). */
+  thumbExtension?: string;
   width: number;
   height: number;
 }

@@ -227,7 +227,7 @@ export function createDemoChat(deps: DemoChatDeps): ChatRepo {
       let chatImage: ChatImage | null = null;
       if (image) {
         const path = `chat/${me.id}/${id}.${image.extension}`;
-        const thumbPath = `chat/${me.id}/${id}.thumb.${image.extension}`;
+        const thumbPath = `chat/${me.id}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
         await idbSet(path, image.full);
         await idbSet(thumbPath, image.thumb);
         chatImage = { path, thumbPath, width: image.width, height: image.height };
@@ -344,7 +344,7 @@ export function createDemoChat(deps: DemoChatDeps): ChatRepo {
           pinnedAt: row.pinnedAt, archivedAt: row.archivedAt, muted: row.muted, lastReadAt: row.lastReadAt,
           unread: visible.filter((m) => m.senderId !== me.id && !m.deletedAt && (!row.lastReadAt || m.createdAt > row.lastReadAt)).length,
           lastMessage: last
-            ? { id: last.id, senderId: last.senderId, kind: last.kind, body: last.body, sticker: last.sticker, createdAt: last.createdAt, deleted: Boolean(last.deletedAt) }
+            ? { id: last.id, senderId: last.senderId, kind: last.kind, body: last.body, sticker: last.sticker, image: last.image ? { path: last.image.path } : null, createdAt: last.createdAt, deleted: Boolean(last.deletedAt) }
             : null,
         };
       });

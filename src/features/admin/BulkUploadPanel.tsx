@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { MEDIA_ACCEPT } from "@/domain/media";
 import { toUserMessage } from "@/core/errors";
 import { toIsoDate } from "@/domain/dates";
-import { collectDroppedImages, dedupeByIdentity, isImageFile, MAX_BATCH } from "@/services/images/bulk";
+import { collectDroppedImages, dedupeByIdentity, isMediaFile, MAX_BATCH } from "@/services/images/bulk";
 import { PhotoUploader, type UploadSnapshot } from "@/services/images/PhotoUploader";
 import { formatBytes } from "@/services/images/sizing";
 import { useBackend } from "@/state/BackendContext";
@@ -96,7 +97,7 @@ export function BulkUploadPanel({ onUploaded }: { onUploaded(): void }) {
   );
 
   const start = async (incoming: File[]) => {
-    const images = incoming.filter(isImageFile);
+    const images = incoming.filter(isMediaFile);
     if (!images.length) {
       toast.show({ title: t.noPhotos, body: t.noPhotosBody, tone: "error" });
       return;
@@ -171,7 +172,7 @@ export function BulkUploadPanel({ onUploaded }: { onUploaded(): void }) {
           <button type="button" className="btn btn--sm" onClick={() => filesInput.current?.click()}>{t.pickFiles}</button>
           <button type="button" className="btn btn--sm btn--soft" onClick={() => folderInput.current?.click()}>{t.pickFolder}</button>
         </div>
-        <input ref={filesInput} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => void start([...(e.target.files ?? [])])} />
+        <input ref={filesInput} type="file" accept={MEDIA_ACCEPT} multiple hidden onChange={(e) => void start([...(e.target.files ?? [])])} />
         <input ref={folderInput} type="file" multiple hidden onChange={(e) => void start([...(e.target.files ?? [])])} />
       </div>
       <div className="form-grid">

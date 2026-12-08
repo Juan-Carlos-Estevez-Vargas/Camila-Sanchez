@@ -674,7 +674,7 @@ const demoLists: ListsRepository = {
     }
     const id = uuid();
     const path = `lists/${listId}/${id}.${image.extension}`;
-    const thumbPath = `lists/${listId}/${id}.thumb.${image.extension}`;
+    const thumbPath = `lists/${listId}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
     await idbSet(path, image.full);
     await idbSet(thumbPath, image.thumb);
     const saved: TodoImage = {
@@ -965,18 +965,18 @@ export const demoBackend: Backend = {
         if (path) await idbDel(path).catch(() => undefined);
       }
     },
-    async upload(full, thumb, extension) {
+    async upload(full, thumb, extension, thumbExtension = extension) {
       require(PERMISSIONS.photosManage);
       const id = uuid();
       const storagePath = `demo/${id}.${extension}`;
-      const thumbPath = `demo/${id}.thumb.${extension}`;
+      const thumbPath = `demo/${id}.thumb.${thumbExtension}`;
       await idbSet(storagePath, full);
       await idbSet(thumbPath, thumb);
       return { storagePath, thumbPath };
     },
     async replace(photo, image) {
       require(PERMISSIONS.photosManage);
-      const uploaded = await demoBackend.photos.upload(image.full, image.thumb, image.extension);
+      const uploaded = await demoBackend.photos.upload(image.full, image.thumb, image.extension, image.thumbExtension);
       const saved = upsertIn<Photo>("photos", {
         ...photo, ...uploaded, externalUrl: null, width: image.width, height: image.height, bytes: image.full.size,
         sourceHash: image.sourceHash ?? null,

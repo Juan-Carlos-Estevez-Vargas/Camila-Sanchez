@@ -2,6 +2,7 @@
  * Reglas del chat tipo WhatsApp: última conexión, vistos y citas.
  * Funciones puras para poder probarlas sin navegador ni base de datos.
  */
+import { isVideoPath } from "./media";
 import { stickerById } from "./stickers";
 import type { ChatConversation, ChatKind, ChatMessage, ChatParticipant, ChatPresence, ChatReaction, Uuid } from "./types";
 import { dateFormat, msg } from "@/i18n/store";
@@ -73,7 +74,7 @@ export function quoteSnippet(body: string, max = 90): string {
 }
 
 /** Texto corto de cualquier mensaje: para citas y avisos. */
-export function messagePreview(message: { kind?: ChatKind; body: string; sticker?: string | null; deleted?: boolean; deletedAt?: string | null }, max = 90): string {
+export function messagePreview(message: { kind?: ChatKind; body: string; sticker?: string | null; deleted?: boolean; deletedAt?: string | null; image?: { path: string } | null }, max = 90): string {
   const t = msg().chat;
   if (message.deleted || message.deletedAt) return t.deleted;
   if (message.kind === "sticker") {
@@ -82,6 +83,7 @@ export function messagePreview(message: { kind?: ChatKind; body: string; sticker
   }
   if (message.kind === "image") {
     const caption = quoteSnippet(message.body, Math.max(max - 9, 10));
+    if (isVideoPath(message.image?.path)) return caption ? t.videoWithCaption(caption) : t.videoPreview;
     return caption ? t.photoWithCaption(caption) : t.photoPreview;
   }
   return quoteSnippet(message.body, max);

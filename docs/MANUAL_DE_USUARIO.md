@@ -197,6 +197,12 @@ pegar una imagen copiada directamente en el cuadro de texto. Las fotos se
 achican antes de subirse para que lleguen rápido y se guardan privadas: sólo
 las ven las personas de ese chat. Toca una foto para verla en grande.
 
+**Videos.** Con el mismo **📷** también puedes elegir videos. Se optimizan
+antes de enviarse (720p, más livianos y sin datos de ubicación) y verás el
+avance en la burbuja. En el chat aparecen con un **▶**: tócalo para verlo.
+Cada video puede durar hasta unos 5 minutos. Funciona mejor en Chrome o Edge;
+en otros navegadores sólo se pueden subir videos MP4 que ya sean livianos.
+
 **Stickers.** Toca **😊**, elige uno y se envía al instante. Para cerrar la
 lista sin enviar nada, pulsa Esc o toca fuera de ella.
 
@@ -489,10 +495,10 @@ cada idioma (por ejemplo `5/7`) dice cuántos textos ya están traducidos. Lo
 que dejes vacío se ve en español. Para agregar o quitar tarjetas, párrafos o
 deseos, hazlo en la pestaña del español.
 
-### Subir fotos
+### Subir fotos y videos
 
 1. Ve a **📸 Fotos**.
-2. Elige fotos, una carpeta entera o arrástralas al recuadro (hasta 1000 por
+2. Elige fotos o videos, una carpeta entera o arrástralos al recuadro (hasta 1000 por
    tanda).
 3. Mientras suben verás el cargador del corazón con el progreso. No cierres la
    pestaña; la pantalla no se apaga mientras tanto.
@@ -501,7 +507,10 @@ deseos, hazlo en la pestaña del español.
 
 Cada foto se optimiza antes de subir (más nítida, más liviana y sin datos de
 ubicación) y cae sola en el mes en que se tomó. Si una foto es muy chica, el
-resumen y su tarjeta muestran **⚠️ Baja resolución**.
+resumen y su tarjeta muestran **⚠️ Baja resolución**. Los videos llevan
+la marca **🎥 Video**, se bajan a 720p y en la galería se abren con su
+reproductor. Lo mismo vale para las tareas de las listas y las dedicatorias:
+donde se agregan fotos también se pueden agregar videos.
 
 Si una foto se subió mal o se ve borrosa, toca **🔄 Cambiar foto** en su
 tarjeta y elige otra: se reemplaza en el mismo lugar y conserva su mensaje y su
