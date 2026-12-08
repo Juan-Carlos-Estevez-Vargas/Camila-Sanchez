@@ -38,7 +38,9 @@ async function canvasToBlob(canvas: OffscreenCanvas | HTMLCanvasElement): Promis
 /** Portada con el reproductor del navegador (cuando no hay WebCodecs). */
 function posterFromElement(file: Blob): Promise<{ blob: Blob; width: number; height: number; duration: number }> {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
+    // Se copia a un Blob propio: la URL es siempre blob: (nunca texto del archivo).
+    const url = URL.createObjectURL(new Blob([file], { type: file.type || "video/mp4" }));
+    if (!url.startsWith("blob:")) { reject(new AppError(msg().ui.upload.cantOpenVideo)); return; }
     const video = document.createElement("video");
     video.muted = true;
     video.playsInline = true;
