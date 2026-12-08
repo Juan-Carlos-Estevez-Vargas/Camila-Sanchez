@@ -9,7 +9,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const ALLOWED = new Set(["MIT", "ISC", "Apache-2.0", "0BSD", "BSD-2-Clause", "BSD-3-Clause"]);
+// MPL-2.0 (mediabunny, para optimizar videos) también vale: es copyleft sólo
+// por archivo, y la app usa la librería sin modificarla, con su código
+// disponible en npm y GitHub.
+const ALLOWED = new Set(["MIT", "ISC", "Apache-2.0", "0BSD", "BSD-2-Clause", "BSD-3-Clause", "MPL-2.0"]);
 
 interface LockPackage {
   license?: string;

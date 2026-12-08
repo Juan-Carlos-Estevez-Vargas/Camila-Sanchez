@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { isVideoPath } from "@/domain/media";
+import { MediaView, PlayBadge } from "@/ui/Media";
 import { createPortal } from "react-dom";
 import { formatLongDate } from "@/domain/dates";
 import type { Photo, PhotoUrls, Uuid } from "@/domain/types";
@@ -51,7 +53,8 @@ export function Lightbox({ title, photos, urls, startIndex = 0, effect, onClose 
     for (const offset of [0, 1, -1]) {
       const p = photos[(index + offset + count) % count];
       const full = p && urls.get(p.id)?.full;
-      if (!full || requested.current.has(full)) continue;
+      // Un video no se precarga: lo baja su reproductor cuando se abre.
+      if (!full || requested.current.has(full) || isVideoPath(p.storagePath)) continue;
       requested.current.add(full);
       const img = new Image();
       img.decoding = "async";
@@ -97,7 +100,10 @@ export function Lightbox({ title, photos, urls, startIndex = 0, effect, onClose 
       <div className="lightbox__stage">
         {count > 1 && <button className="lightbox__nav is-prev" onClick={() => go(-1)} aria-label={t.prev}><span aria-hidden>‹</span></button>}
         <figure className="lightbox__figure" key={photo.id}>
-          {src ? (
+          {url && isVideoPath(photo.storagePath) ? (
+            <MediaView video src={url.full} poster={url.thumb} style={size} className={size ? "has-size" : undefined}
+              alt={photo.caption || t.fallbackAlt} autoPlay />
+          ) : src ? (
             <img src={src} style={size} className={classes} alt={photo.caption || t.fallbackAlt} decoding="async" />
           ) : <div className="skeleton lightbox__placeholder" />}
           <figcaption>
@@ -115,6 +121,7 @@ export function Lightbox({ title, photos, urls, startIndex = 0, effect, onClose 
               <button key={p.id} className={`lightbox__thumb${i === index ? " is-active" : ""}`} onClick={() => setIndex(i)}
                 aria-label={`${t.thumb(i + 1)}${p.caption ? `: ${p.caption}` : ""}`} aria-current={i === index ? "true" : undefined}>
                 {u && <img src={u.thumb} alt="" loading="lazy" decoding="async" />}
+                {isVideoPath(p.storagePath) && <PlayBadge />}
               </button>
             );
           })}

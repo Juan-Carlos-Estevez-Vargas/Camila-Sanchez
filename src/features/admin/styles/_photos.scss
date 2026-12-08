@@ -83,6 +83,14 @@
   &__date { width: auto; min-height: 36px; padding: 0.3rem 0.5rem; font-size: 0.85rem; }
   &__meta { font-size: 0.75rem; }
 
+  &__video {
+    position: absolute;
+    top: 8px;
+    left: 44px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
   &__lowres {
     position: absolute;
     top: 8px;

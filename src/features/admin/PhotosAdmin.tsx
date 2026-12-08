@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isVideoPath } from "@/domain/media";
+import { MEDIA_ACCEPT } from "@/domain/media";
 import { groupPhotosByYearMonth, monthName } from "@/domain/dates";
 import type { Photo } from "@/domain/types";
 import { ImageProcessor } from "@/services/images/ImageProcessor";
@@ -30,7 +32,8 @@ function PhotoCard({ photo, thumb, processor, onChanged, selected, onSelect }: {
   const [date, setDate] = useState(photo.takenOn);
   const [replacing, setReplacing] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const a = useT().admin;
+  const i18n = useT();
+  const a = i18n.admin;
   const t = a.photos;
 
   const save = async (patch: Partial<Photo>, message?: string) => {
@@ -51,7 +54,8 @@ function PhotoCard({ photo, thumb, processor, onChanged, selected, onSelect }: {
     }
   };
 
-  const lowRes = !!photo.width && !!photo.height && isLowResolution(photo.width, photo.height);
+  const video = isVideoPath(photo.storagePath);
+  const lowRes = !video && !!photo.width && !!photo.height && isLowResolution(photo.width, photo.height);
 
   return (
     <div className={`photo-card${selected ? " is-selected" : ""}`}>
@@ -59,6 +63,7 @@ function PhotoCard({ photo, thumb, processor, onChanged, selected, onSelect }: {
         <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} aria-label={t.select} />
       </label>
       {thumb ? <img src={thumb} alt={photo.caption || t.noAlt} loading="lazy" decoding="async" /> : <div className="skeleton photo-card__ph" />}
+      {video && <span className="badge photo-card__video">🎥 {i18n.ui.media.video}</span>}
       {lowRes && (
         <span className="badge badge--warning photo-card__lowres" title={t.lowResHint(photo.width!, photo.height!)}>⚠️ {t.lowRes}</span>
       )}
@@ -81,7 +86,7 @@ function PhotoCard({ photo, thumb, processor, onChanged, selected, onSelect }: {
             className="btn btn--sm btn--soft" aria-label={t.replaceLabel} title={t.replaceLabel}
             disabled={replacing} onClick={() => fileInput.current?.click()}
           >🔄 {t.replace}</button>
-          <input ref={fileInput} type="file" accept="image/*,.heic,.heif" hidden onChange={(e) => void replace(e.target.files?.[0])} />
+          <input ref={fileInput} type="file" accept={MEDIA_ACCEPT} hidden onChange={(e) => void replace(e.target.files?.[0])} />
           <button
             className="btn btn--icon btn--ghost btn--sm" aria-label={t.deleteLabel}
             onClick={async () => {
@@ -112,7 +117,7 @@ export default function PhotosAdmin() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkDate, setBulkDate] = useState("");
   // Un solo procesador (con sus workers) para todas las fotos que se cambien.
-  const processor = useMemo(() => new ImageProcessor(), []);
+  const processor = useMemo(() => new ImageProcessor(undefined, { video: true }), []);
   useEffect(() => () => processor.dispose(), [processor]);
   const a = useT().admin;
   const t = a.photos;

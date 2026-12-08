@@ -2,12 +2,15 @@
  * Detalle de una tarea: todo se guarda solo (el texto al salir del campo, lo
  * demás al cambiarlo) y los demás lo ven en vivo.
  */
+import { isVideoPath } from "@/domain/media";
+import { PlayBadge } from "@/ui/Media";
+import { MEDIA_ACCEPT } from "@/domain/media";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { formatLongDate, formatRelative } from "@/domain/dates";
 import { MAX_TASK_IMAGES, taskStatusOf, timelinessOf } from "@/domain/lists";
 import type { Profile, TaskStatus, TodoImage, TodoItem, TodoListDetail } from "@/domain/types";
 import { ImageProcessor } from "@/services/images/ImageProcessor";
-import { isImageFile } from "@/services/images/bulk";
+import { isMediaFile } from "@/services/images/bulk";
 import { useBackend } from "@/state/BackendContext";
 import { useToast } from "@/state/ToastContext";
 import { Field } from "@/ui/Field";
@@ -53,7 +56,7 @@ export function TaskEditor({ item, detail, members, nameOf, onChanged, onToggle,
   const fileInput = useRef<HTMLInputElement>(null);
   const i18n = useT();
   const t = i18n.lists.task;
-  const processor = useMemo(() => new ImageProcessor(TASK_IMAGE_OPTIONS), []);
+  const processor = useMemo(() => new ImageProcessor(TASK_IMAGE_OPTIONS, { video: true }), []);
   useEffect(() => () => processor.dispose(), [processor]);
 
   const isSubtask = !!item.parentId;
@@ -98,7 +101,7 @@ export function TaskEditor({ item, detail, members, nameOf, onChanged, onToggle,
   };
 
   const addPhotos = async (e: ChangeEvent<HTMLInputElement>) => {
-    const files = [...(e.target.files ?? [])].filter(isImageFile);
+    const files = [...(e.target.files ?? [])].filter(isMediaFile);
     e.target.value = "";
     if (files.length === 0) return;
     const room = MAX_TASK_IMAGES - images.length;
@@ -109,7 +112,7 @@ export function TaskEditor({ item, detail, members, nameOf, onChanged, onToggle,
       try {
         const optimized = await processor.process(file);
         await backend.lists.addImage(item.listId, item.id, {
-          full: optimized.full, thumb: optimized.thumb, extension: optimized.extension, width: optimized.width, height: optimized.height,
+          full: optimized.full, thumb: optimized.thumb, extension: optimized.extension, thumbExtension: optimized.thumbExtension, width: optimized.width, height: optimized.height,
         });
       } catch (error) {
         toast.error(error, t.photoFailed);
@@ -246,6 +249,7 @@ export function TaskEditor({ item, detail, members, nameOf, onChanged, onToggle,
               <div key={image.id} className="thumb-grid__item">
                 <button className="thumb-grid__open" onClick={() => setViewing(image.path)} aria-label={t.viewPhoto}>
                   {urls.get(image.thumbPath) ? <img src={urls.get(image.thumbPath)} alt="" loading="lazy" /> : <span aria-hidden>📷</span>}
+                  {isVideoPath(image.path) && <PlayBadge />}
                 </button>
                 <button className="thumb-grid__remove" aria-label={t.removePhoto} onClick={() => void removeImage(image)}>✕</button>
               </div>
@@ -257,7 +261,7 @@ export function TaskEditor({ item, detail, members, nameOf, onChanged, onToggle,
               </button>
             )}
           </div>
-          <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => void addPhotos(e)} />
+          <input ref={fileInput} type="file" accept={MEDIA_ACCEPT} multiple hidden onChange={(e) => void addPhotos(e)} />
         </section>
       </div>
       {viewing && <ImageViewer path={viewing} onClose={() => setViewing(null)} />}

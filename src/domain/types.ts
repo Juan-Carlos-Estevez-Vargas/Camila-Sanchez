@@ -293,6 +293,8 @@ export interface ChatLastMessage {
   kind: ChatKind;
   body: string;
   sticker: string | null;
+  /** Archivo adjunto (foto o video), si lo hay. */
+  image: { path: string } | null;
   createdAt: IsoDateTime;
   deleted: boolean;
 }

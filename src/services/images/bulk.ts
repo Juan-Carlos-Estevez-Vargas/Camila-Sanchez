@@ -3,6 +3,7 @@
  * filtrar lo que no es imagen, detectar repetidas y estimar cuánto falta.
  */
 import { msg } from "@/i18n/store";
+import { isVideoFile } from "@/domain/media";
 
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|gif|avif|bmp|heic|heif)$/i;
 
@@ -21,6 +22,13 @@ export function isImageFile(file: Pick<FileLike, "name" | "type">): boolean {
   // Archivos ocultos y los "._foto.jpg" que deja macOS en memorias USB.
   if (name.startsWith(".")) return false;
   return file.type.startsWith("image/") || IMAGE_EXTENSIONS.test(name);
+}
+
+/** ¿Foto o video? (lo que se puede subir al álbum, al chat, a una tarea o a una dedicatoria). */
+export function isMediaFile(file: Pick<FileLike, "name" | "type">): boolean {
+  const name = file.name.split("/").pop() ?? file.name;
+  if (name.startsWith(".")) return false;
+  return isImageFile(file) || isVideoFile({ type: file.type, name });
 }
 
 /**
@@ -88,20 +96,20 @@ async function walk(entry: FileSystemEntry, out: File[], depth: number): Promise
   if (out.length >= MAX_BATCH * 2 || depth > 8) return;
   if (entry.isFile) {
     const file = await entryFile(entry as FileSystemFileEntry);
-    if (isImageFile(file)) out.push(file);
+    if (isMediaFile(file)) out.push(file);
   } else if (entry.isDirectory && !entry.name.startsWith(".")) {
     const children = await readAllEntries((entry as FileSystemDirectoryEntry).createReader());
     for (const child of children) await walk(child, out, depth + 1);
   }
 }
 
-/** Fotos de lo que se soltó en la zona de carga, entrando en carpetas y subcarpetas. */
+/** Fotos y videos de lo que se soltó en la zona de carga, entrando en carpetas y subcarpetas. */
 export async function collectDroppedImages(data: DataTransfer): Promise<File[]> {
   const entries = [...data.items]
     .filter((item) => item.kind === "file")
     .map((item) => item.webkitGetAsEntry?.() ?? null);
   if (!entries.length || entries.some((e) => e === null)) {
-    return [...data.files].filter(isImageFile);
+    return [...data.files].filter(isMediaFile);
   }
   const out: File[] = [];
   for (const entry of entries) await walk(entry!, out, 0);

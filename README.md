@@ -290,6 +290,22 @@ arrastrando), aunque sean de días distintos; la fecha sólo decide el mes. El
 cambio se ve al instante y los clics seguidos se guardan en cola, sin que la
 foto "salte" de vuelta a su sitio.
 
+**Videos en todo lado.** Donde se sube una foto (álbum y carga masiva, chat,
+tareas de las listas y dedicatorias) también se puede subir un video. Antes de
+subirlo, el navegador lo optimiza con [Mediabunny](https://mediabunny.dev)
+(WebCodecs): lo baja a 720p y 30 cuadros por segundo con un bitrate que se
+ajusta a la duración, lo guarda en MP4 (H.264 + AAC/Opus, o WebM con VP9 si el
+navegador no tiene H.264), le quita los metadatos (ubicación incluida) y saca
+una portada en WebP que hace de miniatura. Un video de 1080p a 60 fps de 9 MB
+queda en ~2 MB. Cada video puede durar hasta unos 5 minutos y pesar como mucho
+45 MB ya optimizado. Si el navegador no tiene WebCodecs, se sube tal cual
+cuando ya es un MP4/WebM liviano. Se reconoce por la extensión de la ruta
+(`.mp4` / `.webm`), así que no hizo falta cambiar las tablas; la migración
+`20261208000100_videos.sql` amplía los buckets (50 MB, `video/mp4` y
+`video/webm`) y las reglas de rutas, y el aviso del chat dice «🎥 Video». La
+foto de perfil sigue siendo sólo foto
+([diagramas](docs/DIAGRAMAS.md#subida-de-videos)).
+
 **Fotos que cargan rápido.** El service worker guarda cada foto en el
 dispositivo y la entrega mientras llega; al abrir la app se pintan con las
 URLs ya guardadas mientras se firman las nuevas, y en el visor se ve la

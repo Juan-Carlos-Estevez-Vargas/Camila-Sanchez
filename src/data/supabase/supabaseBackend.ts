@@ -292,18 +292,18 @@ const photos: PhotoRepository = {
     const paths = [photo.storagePath, photo.thumbPath].filter((p): p is string => !!p);
     if (paths.length) await unwrap(sb().storage.from(PHOTO_BUCKET).remove(paths));
   },
-  async upload(full, thumb, extension) {
+  async upload(full, thumb, extension, thumbExtension = extension) {
     const id = crypto.randomUUID();
     const folder = new Date().toISOString().slice(0, 7); // YYYY-MM
     const storagePath = `${folder}/${id}.${extension}`;
-    const thumbPath = `${folder}/${id}.thumb.${extension}`;
+    const thumbPath = `${folder}/${id}.thumb.${thumbExtension}`;
     const options = { cacheControl: "31536000", upsert: false, contentType: full.type };
     await unwrap(sb().storage.from(PHOTO_BUCKET).upload(storagePath, full, options));
     await unwrap(sb().storage.from(PHOTO_BUCKET).upload(thumbPath, thumb, { ...options, contentType: thumb.type }));
     return { storagePath, thumbPath };
   },
   async replace(photo, image) {
-    const uploaded = await photos.upload(image.full, image.thumb, image.extension);
+    const uploaded = await photos.upload(image.full, image.thumb, image.extension, image.thumbExtension);
     let saved: Photo;
     try {
       saved = await photos.save({
@@ -409,7 +409,7 @@ const messaging: MessagingRepository = {
       const folder = await currentUserId();
       const id = crypto.randomUUID();
       const path = `${folder}/${id}.${image.extension}`;
-      const thumbPath = `${folder}/${id}.thumb.${image.extension}`;
+      const thumbPath = `${folder}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
       const options = { cacheControl: "31536000", upsert: false };
       await unwrap(sb().storage.from(CHAT_BUCKET).upload(path, image.full, { ...options, contentType: image.full.type }));
       uploaded.push(path);
@@ -646,7 +646,7 @@ const lists: ListsRepository = {
     // Carpeta de la lista: la política del bucket sólo deja subir ahí a sus miembros.
     const id = crypto.randomUUID();
     const path = `${listId}/${id}.${image.extension}`;
-    const thumbPath = `${listId}/${id}.thumb.${image.extension}`;
+    const thumbPath = `${listId}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
     const options = { cacheControl: "31536000", upsert: false };
     const uploaded: string[] = [];
     try {
@@ -736,7 +736,7 @@ const dedications: DedicationsRepository = {
     // Carpeta de la dedicatoria: la política del bucket sólo deja subir ahí a quien la escribió.
     const id = crypto.randomUUID();
     const path = `${dedicationId}/${id}.${image.extension}`;
-    const thumbPath = `${dedicationId}/${id}.thumb.${image.extension}`;
+    const thumbPath = `${dedicationId}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
     const options = { cacheControl: "31536000", upsert: false };
     const uploaded: string[] = [];
     try {
@@ -759,7 +759,7 @@ const dedications: DedicationsRepository = {
   async replacePhoto(photo, image) {
     const id = crypto.randomUUID();
     const path = `${photo.dedicationId}/${id}.${image.extension}`;
-    const thumbPath = `${photo.dedicationId}/${id}.thumb.${image.extension}`;
+    const thumbPath = `${photo.dedicationId}/${id}.thumb.${image.thumbExtension ?? image.extension}`;
     const options = { cacheControl: "31536000", upsert: false };
     const uploaded: string[] = [];
     let saved: DedicationPhoto;

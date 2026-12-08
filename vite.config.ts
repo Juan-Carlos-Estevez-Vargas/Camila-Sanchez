@@ -174,6 +174,8 @@ export default defineConfig(({ mode }) => {
     build: {
       target: "es2022",
       sourcemap: false,
+      // El único chunk grande es mediabunny, que se carga sólo al subir un video.
+      chunkSizeWarningLimit: 800,
       rollupOptions: {
         output: {
           // El panel y el SDK de Supabase van en chunks separados para que la
@@ -181,6 +183,8 @@ export default defineConfig(({ mode }) => {
           manualChunks(id) {
             if (id.includes("node_modules/@supabase")) return "supabase";
             if (id.includes("node_modules/react")) return "react";
+            // Optimizador de videos: pesado, se descarga sólo al subir un video.
+            if (id.includes("node_modules/mediabunny")) return "mediabunny";
             return undefined;
           },
         },

@@ -12,11 +12,13 @@
 import { createHash } from "node:crypto";
 
 const PRECACHEABLE = /\.(js|css|woff2?|svg|png|webp|jpe?g)$/;
+// Pesado y sólo hace falta al subir un video (con conexión): no se precarga.
+const ON_DEMAND = /^assets\/mediabunny-/;
 
 /** Rutas absolutas ("/assets/…") de lo que conviene tener sin conexión. */
 export function precacheList(fileNames) {
   return [...new Set(fileNames)]
-    .filter((f) => f.startsWith("assets/") && PRECACHEABLE.test(f) && !f.endsWith(".map"))
+    .filter((f) => f.startsWith("assets/") && PRECACHEABLE.test(f) && !ON_DEMAND.test(f) && !f.endsWith(".map"))
     .sort()
     .map((f) => `/${f}`);
 }

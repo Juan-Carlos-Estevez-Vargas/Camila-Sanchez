@@ -1,6 +1,9 @@
 import {
   useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
+import { isVideoFile, isVideoPath } from "@/domain/media";
+import { MediaView, PlayBadge } from "@/ui/Media";
+import { MEDIA_ACCEPT } from "@/domain/media";
 import { Link, useNavigate } from "react-router-dom";
 import type { ChatSendOptions } from "@/data/ports";
 import {
@@ -11,7 +14,7 @@ import type {
   ChatConversation, ChatImage, ChatKind, ChatMessage, ChatParticipant, ChatReaction, ChatReplyPreview,
 } from "@/domain/types";
 import { ImageProcessor } from "@/services/images/ImageProcessor";
-import { isImageFile } from "@/services/images/bulk";
+import { isMediaFile } from "@/services/images/bulk";
 import { ProfileCard } from "@/features/auth/ProfileCard";
 import { useBackend } from "@/state/BackendContext";
 import { useToast } from "@/state/ToastContext";
@@ -45,6 +48,8 @@ const MAX_PHOTOS = 10;
  * puede mostrarlo como imagen (nunca como HTML ni como script).
  */
 function previewUrl(file: File): string {
+  // Un video se ve como video (mp4 si el teléfono no dice el tipo).
+  if (isVideoFile(file)) return URL.createObjectURL(new Blob([file], { type: /^video\/[a-z0-9.+-]+$/i.test(file.type) ? file.type : "video/mp4" }));
   const type = /^image\/[a-z0-9.+-]+$/i.test(file.type) ? file.type : "image/jpeg";
   return URL.createObjectURL(new Blob([file], { type }));
 }
@@ -54,8 +59,10 @@ const CHAT_IMAGE_OPTIONS = SHARED_IMAGE_OPTIONS;
 interface Pending extends ChatMessage {
   pending?: boolean;
   failed?: boolean;
-  /** Vista previa local de una foto que todavía se está subiendo. */
+  /** Vista previa local de una foto (o video) que todavía se está subiendo. */
   localUrl?: string;
+  /** La vista previa local es un video. */
+  localVideo?: boolean;
 }
 
 /** Foto elegida que aún no se envía. */
@@ -168,7 +175,7 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
   const fileInput = useRef<HTMLInputElement>(null);
   const stickToBottom = useRef(true);
   const lastTyping = useRef(0);
-  const processor = useMemo(() => new ImageProcessor(CHAT_IMAGE_OPTIONS), []);
+  const processor = useMemo(() => new ImageProcessor(CHAT_IMAGE_OPTIONS, { video: true }), []);
 
   useEffect(() => () => processor.dispose(), [processor]);
 
@@ -394,7 +401,7 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
     setMessages((list) => merge(list, [temp]));
     try {
       const saved = await backend.messaging.sendChat(conversationId, body, options);
-      if (temp.localUrl && saved.image) {
+      if (temp.localUrl && saved.image && !temp.localVideo) {
         // La miniatura ya está en el navegador: se reutiliza mientras llega la firmada.
         setImageUrls((current) => new Map(current).set(saved.image!.thumbPath, temp.localUrl!));
       }
@@ -450,14 +457,14 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
     // Una foto por mensaje; el texto va de pie en la primera y la cita también.
     for (const [index, photo] of photos.entries()) {
       const caption = index === 0 ? body : "";
-      const temp = draftMessage(index === 0 ? quoted : null, { kind: "image", body: caption, localUrl: photo.url });
+      const temp = draftMessage(index === 0 ? quoted : null, { kind: "image", body: caption, localUrl: photo.url, localVideo: isVideoFile(photo.file) });
       setMessages((list) => merge(list, [temp]));
       stickToBottom.current = true;
       try {
         const optimized = await processor.process(photo.file);
         await deliver(temp, caption, {
           replyToId: index === 0 ? quoted?.id ?? null : null,
-          image: { full: optimized.full, thumb: optimized.thumb, extension: optimized.extension, width: optimized.width, height: optimized.height },
+          image: { full: optimized.full, thumb: optimized.thumb, extension: optimized.extension, thumbExtension: optimized.thumbExtension, width: optimized.width, height: optimized.height },
         });
       } catch (error) {
         setMessages((list) => list.map((m) => (m.id === temp.id ? { ...m, pending: false, failed: true } : m)));
@@ -485,7 +492,7 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
   };
 
   const addPhotos = (files: Iterable<File>) => {
-    const images = [...files].filter(isImageFile);
+    const images = [...files].filter(isMediaFile);
     if (images.length === 0) {
       toast.show({ title: t.notPhoto, body: t.notPhotoBody, tone: "error" });
       return;
@@ -507,7 +514,7 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
   };
 
   const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
-    const files = [...e.clipboardData.files].filter(isImageFile);
+    const files = [...e.clipboardData.files].filter(isMediaFile);
     if (files.length && !editing) {
       e.preventDefault();
       addPhotos(files);
@@ -833,7 +840,9 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
             <ul className="chat__drafts" aria-label={t.drafts}>
               {drafts.map((d) => (
                 <li key={d.id} className="chat__draft">
-                  <img src={d.url} alt={t.draftPreview(d.file.name)} />
+                  {isVideoFile(d.file)
+                    ? <><video src={d.url} muted playsInline preload="metadata" aria-label={t.draftPreview(d.file.name)} /><PlayBadge /></>
+                    : <img src={d.url} alt={t.draftPreview(d.file.name)} />}
                   <button type="button" className="chat__draft-remove" aria-label={t.removeDraft(d.file.name)} onClick={() => removeDraft(d.id)}><span aria-hidden>✕</span></button>
                 </li>
               ))}
@@ -858,7 +867,7 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
               <input
                 ref={fileInput}
                 type="file"
-                accept="image/*"
+                accept={MEDIA_ACCEPT}
                 multiple
                 hidden
                 onChange={(e) => {
@@ -918,12 +927,19 @@ export function ConversationView({ conversation }: { conversation: ChatConversat
       {viewing?.image && (
         <Modal title={t.photoOf(nameOf(viewing.senderId))} onClose={() => setViewing(null)} wide>
           <figure className="chat-photo">
-            <img
-              src={imageUrls.get(viewing.image.path) ?? imageUrls.get(viewing.image.thumbPath)}
-              alt={viewing.body || t.photoOf(nameOf(viewing.senderId))}
-              width={viewing.image.width ?? undefined}
-              height={viewing.image.height ?? undefined}
-            />
+            {isVideoPath(viewing.image.path) ? (
+              imageUrls.get(viewing.image.path)
+                ? <MediaView video src={imageUrls.get(viewing.image.path)!} poster={imageUrls.get(viewing.image.thumbPath)}
+                    alt={viewing.body || t.photoOf(nameOf(viewing.senderId))} autoPlay />
+                : <p className="muted">{i18n.common.loadingEllipsis}</p>
+            ) : (
+              <img
+                src={imageUrls.get(viewing.image.path) ?? imageUrls.get(viewing.image.thumbPath)}
+                alt={viewing.body || t.photoOf(nameOf(viewing.senderId))}
+                width={viewing.image.width ?? undefined}
+                height={viewing.image.height ?? undefined}
+              />
+            )}
             {viewing.body && <figcaption>{viewing.body}</figcaption>}
           </figure>
         </Modal>
@@ -1036,9 +1052,12 @@ function MessageRow(props: MessageRowProps) {
                 onClick={props.onOpenPhoto}
                 aria-label={t.viewPhoto(props.senderName, m.body ? quoteSnippet(m.body, 60) : "")}
               >
-                {props.imageUrl ? (
+                {props.imageUrl && m.localVideo ? (
+                  <video src={props.imageUrl} muted playsInline preload="metadata" width={m.image?.width ?? undefined} height={m.image?.height ?? undefined} />
+                ) : props.imageUrl ? (
                   <img src={props.imageUrl} alt="" width={m.image?.width ?? undefined} height={m.image?.height ?? undefined} loading="lazy" decoding="async" />
                 ) : <span className="bubble__photo-placeholder" aria-hidden>📷</span>}
+                {(m.localVideo || isVideoPath(m.image?.path)) && <PlayBadge />}
                 {m.pending && <span className="bubble__uploading"><span className="bubble__heart" aria-hidden>💗</span> {t.sendingPhoto}</span>}
               </button>
             )}

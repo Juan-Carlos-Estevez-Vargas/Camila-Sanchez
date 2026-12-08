@@ -1,4 +1,6 @@
 /** Piezas compartidas por el listado, la página de cada dedicatoria y la playlist. */
+import { isVideoPath } from "@/domain/media";
+import { MediaView } from "@/ui/Media";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { canUseDedications, dedicationReaders } from "@/domain/dedications";
 import { formatRelative } from "@/domain/dates";
@@ -108,7 +110,7 @@ export function PhotoViewer({ path, onClose }: { path: string; onClose(): void }
   return (
     <Modal title={t.dedications.page.photo} wide onClose={onClose}>
       <div className="dedication-photo-viewer">
-        {url ? <img src={url} alt="" /> : <p className="muted">{t.common.loadingEllipsis}</p>}
+        {url ? <MediaView src={url} video={isVideoPath(path)} autoPlay /> : <p className="muted">{t.common.loadingEllipsis}</p>}
       </div>
     </Modal>
   );

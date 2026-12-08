@@ -207,7 +207,7 @@ sin `alt`.
 | Icono del corazón, iconos PWA, stickers | SVG propios | MIT |
 | Emojis | Fuente de emojis del sistema de cada dispositivo | No se distribuyen |
 | Fraunces, Inter, Playfair Display, Cormorant Garamond, Dancing Script, Nunito, Lora, Source Sans 3 | Google Fonts | SIL Open Font License 1.1 |
-| Dependencias de producción | npm | MIT, ISC, Apache 2.0 y 0BSD (las revisa `scripts/licenses.test.ts`) |
+| Dependencias de producción | npm | MIT, ISC, Apache 2.0 y 0BSD, más Mediabunny (MPL 2.0, copyleft sólo por archivo, usada sin cambios) para optimizar videos (las revisa `scripts/licenses.test.ts`) |
 | Música de fondo | Enlace que configura el administrador | Responsabilidad de quien lo pone |
 
 No hay fotos de bancos de imágenes.

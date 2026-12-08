@@ -11,6 +11,10 @@ describe("app instalable", () => {
       .toEqual(["/assets/font.woff2", "/assets/index-a1.css", "/assets/index-a1.js"]);
   });
 
+  it("no precarga el optimizador de videos, que sólo hace falta al subir uno", () => {
+    expect(precacheList(["assets/index-a1.js", "assets/mediabunny-b2.js"])).toEqual(["/assets/index-a1.js"]);
+  });
+
   it("el sw.js publicado lleva la lista y una versión nueva en cada build", () => {
     const source = readFileSync(join(__dirname, "..", "public", "sw.js"), "utf8");
     const a = stampServiceWorker(source, ["/assets/a.js"]);

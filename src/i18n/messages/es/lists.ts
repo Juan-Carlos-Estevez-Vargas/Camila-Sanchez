@@ -148,6 +148,6 @@ export const lists = {
     viewPhoto: "Ver foto en grande",
     removePhoto: "Quitar foto",
     uploading: "Subiendo foto",
-    addPhotos: "Agregar fotos",
+    addPhotos: "Agregar fotos o videos",
   },
 };

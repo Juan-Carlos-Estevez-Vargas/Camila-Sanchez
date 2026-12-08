@@ -333,6 +333,32 @@ flowchart TD
   Q -- "falla tras reintentos" --> F["Resumen: reintentar las que fallaron"]
 ```
 
+## Subida de videos
+
+Los mismos sitios que aceptan fotos aceptan videos. El archivo pasa por el
+mismo `ImageProcessor`, que lo manda a `optimizeVideo` (de a uno, porque
+codificar video usa mucho el equipo). En la base de datos un video es una foto
+más cuya ruta termina en `.mp4` o `.webm`; su miniatura es la portada.
+
+```mermaid
+flowchart TD
+  A["Elegir fotos o videos<br/>(álbum, chat, tareas, dedicatorias)"] --> K{"¿Es video?<br/>(tipo video/* o .mov .mp4 .webm…)"}
+  K -- "no" --> IMG["Optimización de fotos<br/>(pool de Web Workers)"]
+  K -- "sí" --> P["planVideo: 720p, ≤30 fps,<br/>bitrate según la duración"]
+  P --> LONG{"¿Cabe en 45 MB?"}
+  LONG -- "no" --> ERR["Aviso: video muy largo"]
+  LONG -- "sí" --> WC{"¿Hay WebCodecs?"}
+  WC -- "sí" --> MB["Mediabunny: MP4 H.264 + AAC/Opus<br/>(o WebM VP9), sin metadatos"]
+  WC -- "no" --> KEEP{"¿Ya es MP4/WebM ≤ 45 MB?"}
+  KEEP -- "sí" --> ORIG["Se sube tal cual"]
+  KEEP -- "no" --> ERR2["Aviso: no se pudo optimizar"]
+  MB --> POS["Portada WebP = miniatura"]
+  ORIG --> POS
+  POS --> UP["Storage: id.mp4 + id.thumb.webp<br/>(buckets de 50 MB)"]
+  UP --> DB["insert con la ruta del video<br/>(sin columnas nuevas)"]
+  DB --> VIEW["Visor: <video controls><br/>Miniaturas con ▶"]
+```
+
 ### Cambiar una foto
 
 Si una foto se subió mal o se ve borrosa, se cambia el archivo sin tocar su

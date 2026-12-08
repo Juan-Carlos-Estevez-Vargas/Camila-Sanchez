@@ -293,6 +293,20 @@ describe("chat: fotos y stickers", () => {
     expect(row?.body).toMatch(/^📷 Foto/);
   });
 
+  it("también se puede mandar un video (mp4/webm, con portada) y el aviso dice «🎥 Video»", async () => {
+    const VID = "abababab-abab-4bab-8bab-abababababab";
+    await as(JUAN, "select mark_notifications_read('chat')");
+    await as(CAMI, `insert into chat_messages (conversation_id, kind, body, image_path, thumb_path) values ('${CHAT}', 'image', 'mira', '${CAMI}/${VID}.mp4', '${CAMI}/${VID}.thumb.webp')`);
+    const [row] = await as<{ body: string }>(JUAN, "select body from notifications where kind = 'chat' and read_at is null order by created_at desc limit 1");
+    expect(row?.body).toBe("🎥 Video: mira");
+    const [inbox] = await as<{ path: string }>(JUAN, `select last_message->>'image_path' as path from chat_inbox() where conversation_id = '${CHAT}'`);
+    expect(inbox?.path).toBe(`${CAMI}/${VID}.mp4`);
+    const buckets = await db.query<{ id: string; ok: boolean }>(
+      "select id, file_size_limit = 52428800 and 'video/mp4' = any(allowed_mime_types) and 'image/webp' = any(allowed_mime_types) as ok from storage.buckets where id in ('photos', 'chat-media', 'list-media', 'dedication-media') order by id");
+    expect(buckets.rows.map((b) => b.ok)).toEqual([true, true, true, true]);
+    await expect(as(CAMI, `insert into chat_messages (conversation_id, kind, image_path, thumb_path) values ('${CHAT}', 'image', '${CAMI}/${VID}.mov', '${CAMI}/${VID}.thumb.webp')`)).rejects.toThrow(/check/);
+  });
+
   it("cada tipo exige lo suyo", async () => {
     await expect(as(CAMI, `insert into chat_messages (conversation_id, kind) values ('${CHAT}', 'image')`)).rejects.toThrow(/chat_messages_content/);
     await expect(as(CAMI, `insert into chat_messages (conversation_id, kind, body) values ('${CHAT}', 'text', '   ')`)).rejects.toThrow(/chat_messages_content/);
@@ -571,6 +585,9 @@ describe("listas compartidas", () => {
     await as(CAMI, `insert into todo_item_images (item_id, list_id, path, thumb_path) values ('${ITEM}', '${LIST}', '${LIST}/${IMG}.webp', '${LIST}/${IMG}.thumb.webp')`);
     expect(await as(JUAN, "select list_id from todo_item_images")).toEqual([{ list_id: LIST }]);
     await expect(as(CAMI, `insert into todo_item_images (item_id, list_id, path, thumb_path) values ('${ITEM}', '${LIST}', '${CAMI}/${IMG}.webp', '${CAMI}/${IMG}.thumb.webp')`)).rejects.toThrow(/carpeta de su lista/);
+    // Un video (optimizado a MP4) con su portada .webp; otros formatos no.
+    await as(CAMI, `insert into todo_item_images (item_id, list_id, path, thumb_path) values ('${ITEM}', '${LIST}', '${LIST}/cccccccc-cccc-4ccc-8ccc-cccccccccccc.mp4', '${LIST}/cccccccc-cccc-4ccc-8ccc-cccccccccccc.thumb.webp')`);
+    await expect(as(CAMI, `insert into todo_item_images (item_id, list_id, path, thumb_path) values ('${ITEM}', '${LIST}', '${LIST}/${IMG}.mov', '${LIST}/${IMG}.thumb.webp')`)).rejects.toThrow(/path_check/);
 
     await as(CAMI, `insert into storage.objects (bucket_id, name) values ('list-media', '${LIST}/${IMG}.webp')`);
     await expect(as(GUEST, `insert into storage.objects (bucket_id, name) values ('list-media', '${LIST}/${IMG}.thumb.webp')`)).rejects.toThrow(/row-level security/);
@@ -866,6 +883,7 @@ describe("dedicatorias con fotos y canciones", () => {
 
   it("fotos y audios: en la carpeta de su dedicatoria; los ve a quien va dirigida y nadie más", async () => {
     await as(JUAN, `insert into dedication_photos (dedication_id, path, thumb_path) values ('${PRIVATE}', '${PRIVATE}/${FILE}.webp', '${PRIVATE}/${FILE}.thumb.webp')`);
+    await as(JUAN, `insert into dedication_photos (dedication_id, path, thumb_path) values ('${PRIVATE}', '${PRIVATE}/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.webm', '${PRIVATE}/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.thumb.webp')`);
     await expect(as(JUAN, `insert into dedication_photos (dedication_id, path, thumb_path) values ('${PRIVATE}', '${FOR_ALL}/${FILE}.webp', '${FOR_ALL}/${FILE}.thumb.webp')`)).rejects.toThrow(/carpeta de su dedicatoria/);
     await expect(as(JUAN, `insert into dedication_songs (dedication_id, title, source, audio_path) values ('${PRIVATE}', 'voz', 'audio', '${FOR_ALL}/${FILE}.mp3')`)).rejects.toThrow(/carpeta de su dedicatoria/);
     await as(JUAN, `insert into dedication_songs (dedication_id, title, source, audio_path) values ('${PRIVATE}', 'Nota de voz', 'audio', '${PRIVATE}/${FILE}.mp3')`);

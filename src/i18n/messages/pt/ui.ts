@@ -19,6 +19,9 @@ export const ui: Messages["ui"] = {
     failed: (n) => ` · ${n} com problemas`,
     remaining: (time) => `Falta ${time}`,
   },
+  media: {
+    video: "Vídeo",
+  },
   upload: {
     checking: "Verificando a foto",
     duplicate: "Já estava no álbum",
@@ -30,6 +33,12 @@ export const ui: Messages["ui"] = {
     notImage: "Esse arquivo não é uma imagem.",
     tooBig: "A imagem tem mais de 40 MB.",
     workerStopped: "O otimizador de imagens parou. Tente de novo.",
+    notMedia: "Esse arquivo não é uma foto nem um vídeo.",
+    cantOpenVideo: "Não consegui abrir este vídeo. Tente um MP4 ou MOV do celular.",
+    cantOptimizeVideo: "Não consegui otimizar este vídeo neste navegador. Tente pelo Chrome ou com um vídeo mais curto.",
+    videoTooLong: (minutes) => `O vídeo é muito longo: envie um de até ${minutes} minutos.`,
+    videoTooBig: "O vídeo tem mais de 2 GB.",
+    optimizingVideo: (pct) => `Otimizando o vídeo (${pct}%)`,
   },
   queue: {
     waiting: "Na fila",
