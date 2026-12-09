@@ -50,3 +50,7 @@ verify_jwt = false
 [functions.redeem-invite]
 # La llama quien todavía no tiene cuenta; la protege el token de la invitación.
 verify_jwt = false
+
+[functions.music-search]
+# Buscador de canciones del reproductor: sólo con sesión.
+verify_jwt = true

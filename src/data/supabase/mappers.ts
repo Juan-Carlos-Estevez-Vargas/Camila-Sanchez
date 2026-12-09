@@ -8,6 +8,7 @@ import {
 import { normalizeTranslations } from "@/domain/contentTranslations";
 import { normalizeBouquetNote, type BouquetNote } from "@/domain/bouquets";
 import { sanitizeColors } from "@/domain/palettes";
+import { MUSIC_SOURCES, type MusicPlaylist, type MusicPlaylistSong, type MusicSource } from "@/domain/music";
 import type {
   ActivityDevice, ActivitySession, PageView,
   AppNotification, AuditEntry, ChatContact, ChatConversation, ChatKind, ChatLastMessage, ChatMessage, ChatParticipant,
@@ -459,6 +460,33 @@ export const toDedicationSong = (r: Row): DedicationSong => {
     source: ((SONG_SOURCES as readonly string[]).includes(source) ? source : "link") as SongSource,
     url: strOrNull(r.url),
     audioPath: strOrNull(r.audio_path),
+    position: num(r.position),
+    createdAt: str(r.created_at),
+  };
+};
+
+// --- reproductor de música -----------------------------------------------------
+
+export const toMusicPlaylist = (r: Row): MusicPlaylist => ({
+  id: str(r.id),
+  ownerId: str(r.owner_id),
+  name: str(r.name),
+  emoji: str(r.emoji) || "🎧",
+  createdAt: str(r.created_at),
+  updatedAt: str(r.updated_at),
+});
+
+export const toMusicPlaylistSong = (r: Row): MusicPlaylistSong => {
+  const source = str(r.source);
+  return {
+    id: str(r.id),
+    playlistId: str(r.playlist_id),
+    title: str(r.title),
+    artist: str(r.artist),
+    source: ((MUSIC_SOURCES as readonly string[]).includes(source) ? source : "link") as MusicSource,
+    url: str(r.url),
+    artworkUrl: strOrNull(r.artwork_url),
+    durationSec: typeof r.duration_sec === "number" ? r.duration_sec : null,
     position: num(r.position),
     createdAt: str(r.created_at),
   };
