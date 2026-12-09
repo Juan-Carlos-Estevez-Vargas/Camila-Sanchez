@@ -10,6 +10,17 @@ export const whatsNew = {
   showHistory: "See everything that's new",
   footerLink: "✨ What's new",
   releases: {
+    "2026-12-09": {
+      news: {
+        musicPlayer: {
+          title: "The ♪ icon is now your music player",
+          body: "Tap ♪ at the bottom left of the home page: listen to our playlist, search for songs and make your own playlists with any songs you like.",
+        },
+      },
+      changes: [
+        "Your playlists are private and stay in sync between your phone and your computer.",
+      ],
+    },
     "2026-11-18": {
       news: {
         taskStatus: {

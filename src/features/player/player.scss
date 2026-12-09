@@ -61,6 +61,26 @@
 
   &__emoji { font-size: 1.6rem; line-height: 1; flex: none; }
 
+  // Carátula de la canción (buscador y playlists propias).
+  &__art {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  // «De «Mi playlist»»: abre el reproductor de música.
+  &__origin {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   &__info {
     display: grid;
     min-width: 0;
