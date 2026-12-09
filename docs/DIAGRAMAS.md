@@ -30,6 +30,7 @@ directamente al abrir este archivo. La explicación de cada pieza está en
 - [Perfil de cada persona](#perfil-de-cada-persona)
 - [Listas compartidas](#listas-compartidas)
 - [Dedicatorias y playlist](#dedicatorias-y-playlist)
+- [Reproductor de música](#reproductor-de-música)
 - [Carta «Para ti»](#carta-para-ti)
   - [Carta «Hasta siempre»](#carta-hasta-siempre)
 - [Tutorial guiado](#tutorial-guiado)
@@ -62,6 +63,7 @@ flowchart LR
       AU["admin-users"]
       RI["redeem-invite"]
       SP["send-push"]
+      MS["music-search"]
     end
   end
   GH["GitHub Actions<br/>CI · Deploy · Release"]
@@ -1607,6 +1609,80 @@ flowchart LR
 Los audios subidos se quedan en la app: el `.m3u8` los nombra en un
 comentario, pero no los incluye porque sus enlaces firmados vencen.
 
+## Reproductor de música
+
+El ícono ♪ de la portada (`features/site/MusicToggle.tsx`) abre el reproductor
+de música (`features/music/MusicHub.tsx`). Lo que suena lo toca siempre el
+reproductor flotante de las dedicatorias (`PlayerContext` + `MiniPlayer`).
+
+### Qué hace el ícono ♪
+
+```mermaid
+flowchart TD
+  I["Ícono ♪ abajo a la izquierda<br/>(♫ mientras algo suena)"] --> S{"¿Tiene cuenta con<br/>dedications.use?"}
+  S -- "no" --> BG{"¿Hay canción de fondo<br/>(settings.music_url)?"}
+  BG -- "sí" --> TG["Pone o pausa la canción de fondo<br/>(como antes)"]
+  BG -- "no" --> NONE["No se muestra"]
+  S -- "sí" --> HUB["Abre el panel 🎵 Música"]
+  HUB --> T1["Nuestra playlist<br/>todas las canciones de las dedicatorias<br/>+ la canción de fondo"]
+  HUB --> T2["Buscar<br/>canciones o un enlace pegado"]
+  HUB --> T3["Mis playlists<br/>crear, renombrar, icono,<br/>ordenar ↑↓, quitar y borrar"]
+  T1 & T2 & T3 -- "▶ / Escuchar todo / Aleatorio" --> PL["PlayerContext.play(cola)<br/>el panel se cierra"]
+  T2 -- "＋ Agregar a…" --> T3
+  PL --> MP["MiniPlayer: YouTube · Spotify ·<br/>audio (vista previa o de fondo) · enlace"]
+  MP -- "«De «Mi playlist»»" --> HUB
+  SD{"¿Fecha especial con música?"} -. "sí: el ♪ se corre<br/>al lado del botón 🔊" .-> I
+```
+
+### Buscar canciones
+
+```mermaid
+sequenceDiagram
+  actor C as Camila
+  participant App as SPA (Buscar)
+  participant EF as music-search (Edge Function)
+  participant YT as YouTube Data API v3
+  participant IT as iTunes Search API
+
+  C->>App: escribe «lloro por ti» → Buscar
+  alt pegó un enlace de YouTube o Spotify
+    App-->>C: la canción del enlace (nombre opcional), sin buscar
+  else texto
+    App->>EF: { query } con su sesión (verify_jwt)
+    EF->>EF: ¿dedications.use? · 30 búsquedas / 10 min
+    alt secreto YOUTUBE_API_KEY
+      EF->>YT: search (música, incrustables, 15)
+      YT-->>EF: videos
+      EF-->>App: provider youtube: canciones completas
+    else sin clave, cuota agotada o error
+      EF->>IT: search (entity=song, país CO)
+      IT-->>EF: canciones con previewUrl
+      EF-->>App: provider itunes: vistas previas de 30 s
+    end
+    App->>App: sanitizeTrack: enlaces https del servicio,<br/>carátulas sólo de i.ytimg.com / *.mzstatic.com
+    App-->>C: resultados con ▶ y ＋, y «Buscar en YouTube ↗»
+  end
+```
+
+En el modo demo no hay Edge Function: se busca en unas canciones de muestra
+(`DEMO_CATALOG`).
+
+### Mis playlists: datos y permisos
+
+```mermaid
+flowchart LR
+  C["Camila"] -- "insert (owner_id lo pone la base)" --> P[("music_playlists<br/>máx. 50 por persona")]
+  P --> S[("music_playlist_songs<br/>máx. 200 por playlist<br/>youtube · spotify · preview · link")]
+  C -- "select / update / delete<br/>owner_id = auth.uid()" --> P
+  C -- "is_my_playlist(playlist_id)" --> S
+  C -- "rpc reorder_music_playlist" --> S
+  J["Juan u otra persona"] -. "RLS: no ve ni toca nada" .-> P
+  P -- "Realtime" --> OTHER["Su otro dispositivo<br/>se actualiza solo"]
+```
+
+Las playlists son privadas: no pasan por la auditoría (que lee quien
+administra) y llevan la política restrictiva de dos pasos.
+
 ## Carta «Para ti»
 
 La carta «No quiero perderte» de `/para-ti`: tarjetas a pantalla completa
@@ -1947,6 +2023,16 @@ erDiagram
     text url "https, o null si es audio"
     text audio_path "dedication-media/<id>/..."
     int position
+  }
+  AUTH_USERS ||--o{ MUSIC_PLAYLISTS : "arma (privadas)"
+  MUSIC_PLAYLISTS ||--o{ MUSIC_PLAYLIST_SONGS : "canciones"
+  MUSIC_PLAYLIST_SONGS {
+    uuid id PK
+    uuid playlist_id FK
+    text source "youtube · spotify · preview · link"
+    text url "https del servicio"
+    text artwork_url "i.ytimg.com o mzstatic.com"
+    float position
   }
   TODO_ITEMS ||--o{ TODO_MATERIALS : "necesita"
   TODO_ITEMS ||--o{ TODO_ITEM_IMAGES : "fotos"

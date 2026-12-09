@@ -153,6 +153,26 @@ En Vercel la CSP vive en `vercel.json` y no se ajusta sola: agrega
 `https://open.spotify.com`, que ya están ahí para los reproductores de las
 dedicatorias).
 
+## Buscador de canciones con YouTube (opcional)
+
+El buscador del reproductor de música (ícono ♪ de la portada) funciona sin
+configurar nada: usa la API pública de iTunes, que da vistas previas de 30
+segundos. Para que traiga **canciones completas de YouTube**:
+
+1. En <https://console.cloud.google.com> crea un proyecto (gratis), ve a *APIs
+   y servicios → Biblioteca* y habilita **YouTube Data API v3**.
+2. En *Credenciales → Crear credenciales → Clave de API* crea una clave. En
+   *Restricciones de API* déjala sólo para YouTube Data API v3.
+3. En GitHub → *Settings → Secrets and variables → Actions*, crea el secreto
+   `YOUTUBE_API_KEY` con esa clave y ejecuta *Deploy*. El flujo la guarda como
+   secreto de Supabase y publica `music-search`.
+
+La cuota gratuita es de 10.000 unidades al día y cada búsqueda gasta 100 (unas
+100 búsquedas diarias). Si se acaba, ese día el buscador vuelve solo a iTunes.
+La clave nunca llega al navegador. Opcional: el secreto de Supabase
+`MUSIC_COUNTRY` (código de 2 letras, `CO` por defecto) cambia el catálogo de
+iTunes.
+
 ## Avisos en la pantalla de notificaciones del celular
 
 No hay que configurar nada: el flujo *Deploy* crea una sola vez las claves
@@ -181,7 +201,7 @@ lugar del paso 2, y configura a mano *Authentication → URL Configuration* y
 *Sign In / Providers → Allow new users to sign up* (apagado). No mezcles las
 dos formas en el mismo proyecto: el flujo no sabría que las migraciones ya
 están aplicadas. Sin el flujo, los avisos al celular no quedan configurados:
-habría que publicar `send-push` con sus secretos y crear en Vault
+habría que publicar `send-push` y `music-search` con sus secretos y crear en Vault
 `push_function_url` y `push_webhook_secret` a mano. Si cambias una migración, regenera el archivo con
 `npm run db:setup-sql`.
 

@@ -77,12 +77,37 @@ Es la historia de los dos. Desplázate hacia abajo para ver:
 - la galería de fotos por año y mes (toca una foto para verla en grande),
 - cartas y frases.
 
-Si hay música, el botón ♪ abajo a la izquierda la pone o la pausa. A veces
+El botón ♪ abajo a la izquierda abre la **música** (ver abajo). Si entraste
+sin cuenta y hay canción de fondo, sólo la pone o la pausa. A veces
 aparece una **sorpresa** en una ventanita: es un mensaje que Camila o Juan
 te dejaron programado a ti. Cada sorpresa le sale sólo a la persona para quien
 se preparó, nunca a quien la creó. Si tienes los avisos activados, también te
 llega al celular cuando la publican. Después de verla queda guardada en
 **Cajita → Recibidas**, por si la quieres volver a leer.
+
+### Música 🎵
+
+Toca el botón ♪ abajo a la izquierda de la página principal. Se abre una
+ventana con tres pestañas:
+
+- **Nuestra playlist:** todas las canciones de las dedicatorias, y arriba la
+  canción de fondo de la página. Toca **▶ Escuchar todo**, **🔀 Aleatorio** o el
+  ▶ de una canción.
+- **Buscar:** escribe el nombre de una canción o del artista y toca
+  **Buscar**. Con ▶ la escuchas y con **＋** la agregas a una de tus playlists
+  (o a una nueva). Si los resultados dicen «vistas previas de 30 segundos», es
+  un adelanto: para la canción completa toca **Buscar en YouTube ↗**, copia el
+  enlace del video y pégalo en el buscador. También puedes pegar directo un
+  enlace de YouTube o Spotify y ponerle nombre.
+- **Mis playlists:** escribe un nombre y toca **＋ Nueva playlist**. Al abrir
+  una puedes escucharla, cambiarle el nombre o el icono, ordenar las canciones
+  con ↑ ↓, quitar una con ✕ o borrar la playlist. Sólo tú ves tus playlists, y
+  las tienes igual en el celular y en el computador.
+
+Al elegir una canción la ventana se cierra y la música suena en el reproductor
+de abajo, que sigue sonando aunque cambies de página. Mientras suena, el botón
+cambia a ♫; tocar «De «tu playlist»» en el reproductor vuelve a abrir la
+ventana.
 
 ### Fechas especiales 🎉
 

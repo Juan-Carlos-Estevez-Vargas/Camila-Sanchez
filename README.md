@@ -79,6 +79,10 @@ Funciona en dos modos:
 | <img src="docs/capturas/colores.png" alt="Selector de paletas con vista previa en vivo" width="420"> | <img src="docs/capturas/permisos.png" alt="Matriz de permisos por rol en el panel de administración" width="420"> |
 | **Solicitudes de contacto** | **La bandeja en el celular** |
 | <img src="docs/capturas/chat-solicitudes.png" alt="Pestaña Solicitudes con una solicitud recibida para aceptar o rechazar" width="420"> | <img src="docs/capturas/movil-bandeja.png" alt="Bandeja de chats en un celular" width="240"> |
+| **El reproductor de música (ícono ♪)** | **Buscar y agregar a una playlist** |
+| <img src="docs/capturas/musica-nuestra-playlist.png" alt="Panel Música con las pestañas Nuestra playlist, Buscar y Mis playlists, y la lista de canciones de las dedicatorias con sus carátulas" width="420"> | <img src="docs/capturas/musica-buscar.png" alt="Pestaña Buscar con resultados de Ed Sheeran y el menú Agregar a… con las playlists Para el carro y Noches tranquilas" width="420"> |
+| **Una playlist propia** | **Mis playlists en el celular** |
+| <img src="docs/capturas/musica-playlist.png" alt="Playlist «Para el carro» con Escuchar todo, Aleatorio, Cambiar nombre, Borrar, iconos y canciones con flechas para ordenar" width="420"> | <img src="docs/capturas/musica-movil.png" alt="Mis playlists en un celular: dos tarjetas con carátula, nombre y número de canciones" width="240"> |
 | **Una dedicatoria** | **La playlist** |
 | <img src="docs/capturas/dedicatoria.png" alt="Dedicatoria «Para mi persona favorita» con el mensaje, tres fotos y cuatro canciones" width="420"> | <img src="docs/capturas/playlist.png" alt="Playlist con todas las canciones de las dedicatorias, botones para reproducir, mezclar e importar" width="420"> |
 | **Su cumpleaños: toda la página de fiesta** | **Halloween** |
@@ -110,6 +114,7 @@ Funciona en dos modos:
 | App de chat a pantalla completa: buscar personas, solicitudes de contacto, chats privados, fotos, stickers, responder, reacciones (en el celular, manteniendo pulsado el mensaje), editar y borrar, «escribiendo…», en línea, vistos (✓ ✓✓), buscar mensajes, fijar, silenciar, archivar y bloquear | `/chat` | `chat.use` |
 | Listas compartidas como tareas: pendiente, en progreso o hecha, si se hizo a tiempo o con cuántos días de retraso, subtareas, materiales, fotos, fechas y responsables, en vivo | `/listas` | `lists.use` |
 | Dedicatorias para alguien o para todos: un mensaje, fotos y canciones. Todas las canciones forman una playlist que suena dentro de la app, se exporta (`.m3u8`, cola de YouTube, enlaces de Spotify o texto) y se le importan canciones pegando enlaces o abriendo un `.m3u` | `/dedicatorias` y `/dedicatorias/playlist` | `dedications.use` |
+| Reproductor de música: el ícono ♪ de la portada abre un panel con **Nuestra playlist** (todas las canciones de las dedicatorias y la canción de fondo), un **buscador** de canciones (YouTube con clave gratuita; si no, vistas previas de 30 s de iTunes) o de enlaces pegados, y **Mis playlists** propias y privadas para crear, ordenar y escuchar. Todo suena en el reproductor flotante de siempre | Ícono ♪ en `/` | `dedications.use` (sin cuenta, el ♪ sólo pone la canción de fondo) |
 | «Para ti»: carta a pantalla completa en tarjetas («No quiero perderte…») que se pasan tocando o deslizando, con «Iris» de Dean Lewis de fondo y un «Te amo» al final | `/para-ti` | Pública (fuera de buscadores) |
 | «Hasta siempre»: la carta de despedida, en nueve tarjetas con párrafos a mano, con «Lloro por ti» de Enrique Iglesias de fondo y un «Sé feliz, Cami.» al final. En el inicio sale la tarjeta «Tengo algo que decirte» hasta que se abre | `/despedida` | Pública (fuera de buscadores) |
 | Perfil: nombre, foto o icono, frase y cumpleaños (dentro de Mi cuenta) | `/cuenta/perfil` | Cualquier cuenta |
@@ -168,6 +173,25 @@ otra app: `.m3u8` (VLC, Winamp, Kodi, o TuneMyMusic/Soundiiz para pasarla a otro
 una playlist de Spotify, o la lista en texto. Para traer canciones: pegar
 enlaces (uno por línea, con «Artista - Título» si se quiere) o abrir un
 `.m3u`/`.m3u8` ([diagramas](docs/DIAGRAMAS.md#dedicatorias-y-playlist)).
+
+**Reproductor de música 🎵.** El ícono ♪ abajo a la izquierda de la portada
+abre el reproductor de música (con cuenta; sin cuenta sigue poniendo o
+pausando la canción de fondo). Tiene tres pestañas: **Nuestra playlist**, con
+todas las canciones de las dedicatorias y la canción de fondo de la portada;
+**Buscar**, para encontrar canciones por nombre o artista o pegar un enlace de
+YouTube o Spotify, escucharlas al instante y sumarlas con **＋** a una playlist;
+y **Mis playlists**, donde cada persona arma las suyas (nombre, icono, orden
+con ↑↓, quitar canciones y borrar), que sólo ve ella y se sincronizan entre su
+celular y su computador. El buscador es la Edge Function `music-search`: con
+el secreto `YOUTUBE_API_KEY` (YouTube Data API v3, gratis, unas 100 búsquedas
+al día) trae canciones completas de YouTube; sin él, o si se acaba la cuota del
+día, usa la API pública de iTunes (sin clave), que da la carátula y una vista
+previa de 30 segundos, con un acceso para buscar la versión completa en
+YouTube. Lo que se elige suena en el mismo reproductor flotante de las
+dedicatorias, y su «De «Mi playlist»» vuelve a abrir el panel. En una fecha
+especial con música, el ♪ se corre al lado del botón 🔊
+([diagramas](docs/DIAGRAMAS.md#reproductor-de-música),
+[configurar YouTube](docs/DESPLIEGUE.md#buscador-de-canciones-con-youtube-opcional)).
 
 **Fechas especiales.** Ese día, de medianoche a medianoche en la hora del
 teléfono de quien mira, toda la app se viste de fiesta para todos: colores
@@ -396,12 +420,12 @@ src/
   services/   cola de tareas, pipeline de imágenes (workers), notificaciones
   state/      contextos: backend, auth, contenido, tema, notificaciones
   ui/         componentes reutilizables
-  features/   site · auth · admin · super · messages · chat · lists · tour
+  features/   site · auth · admin · super · messages · chat · lists · dedications · music · player · tour
   i18n/       idiomas: diccionarios tipados (es, en, pt), detección y selector
   styles/     sistema de diseño en SCSS
 supabase/
   migrations/ esquema, RLS, triggers de auditoría y avisos, buckets privados
-  functions/  admin-users · redeem-invite · send-push
+  functions/  admin-users · redeem-invite · send-push · music-search
   tests/      pruebas de RLS sobre PGlite
 ```
 
