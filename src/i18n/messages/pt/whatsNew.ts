@@ -10,6 +10,17 @@ export const whatsNew = {
   showHistory: "Ver todas as novidades",
   footerLink: "✨ Novidades",
   releases: {
+    "2026-12-09": {
+      news: {
+        musicPlayer: {
+          title: "O ícone ♪ agora é o seu player de música",
+          body: "Toque em ♪ no canto inferior esquerdo da página inicial: ouça nossa playlist, busque músicas e monte suas próprias playlists com as que quiser.",
+        },
+      },
+      changes: [
+        "Suas playlists são privadas e ficam iguais no celular e no computador.",
+      ],
+    },
     "2026-11-18": {
       news: {
         taskStatus: {

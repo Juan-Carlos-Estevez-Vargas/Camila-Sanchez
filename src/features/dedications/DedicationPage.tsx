@@ -119,7 +119,7 @@ export default function DedicationPage() {
     const ok = await confirm({ title: t.page.confirmDelete, body: t.page.confirmDeleteBody, confirmLabel: t.page.delete, danger: true });
     if (!ok) return;
     try {
-      if (player.current?.dedicationId === dedication.id) player.close();
+      if (player.current?.from.kind === "dedication" && player.current.from.id === dedication.id) player.close();
       await backend.dedications.remove(dedication.id);
       toast.success(t.page.deleted);
       navigate("/dedicatorias");

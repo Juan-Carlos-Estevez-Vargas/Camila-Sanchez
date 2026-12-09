@@ -37,7 +37,7 @@ src/
   services/   cola de tareas, pipeline de imágenes (Web Workers), notificaciones, <head>, CAPTCHA (Turnstile)
   state/      contextos de React: backend, auth, contenido, tema, notificaciones, toasts
   ui/         componentes reutilizables: modal, campos, feedback, avatar, paginación, cargador romántico
-  features/   funcionalidades: site, auth, admin (panel), super, messages, chat, lists, tour
+  features/   funcionalidades: site, auth, admin (panel), super, messages, chat, lists, dedications, music, player, tour
   i18n/       idiomas: store.ts (estado sin React), index.ts (hooks), locales.ts y messages/<idioma>/
   styles/     sistema de diseño SCSS: abstracts, base, components, layout
 supabase/
@@ -575,6 +575,30 @@ Las cabeceras están en `public/_headers` (Netlify) y `vercel.json`; una prueba
   (`MusicToggle`) y la playlist: la que empieza a sonar pausa a la otra.
 - La CSP abre `frame-src` sólo a `https://www.youtube-nocookie.com` y
   `https://open.spotify.com`.
+
+### Reproductor de música
+
+- El ícono ♪ de la portada (`MusicButton` en `features/site/MusicToggle.tsx`)
+  pide abrir el panel con `openMusicHub()` (`features/music/musicHubStore.ts`).
+  `MusicHubHost`, montado en `App` dentro de `ConsentGate`, carga aparte
+  `MusicHub.tsx` sólo cuando se abre y sólo con `dedications.use`. Sin cuenta
+  el ícono sigue siendo el `MusicToggle` de la canción de fondo.
+- `MusicHub` tiene tres pestañas: «Nuestra playlist» (`buildPlaylist` de las
+  dedicatorias + la canción de fondo), «Buscar» y «Mis playlists». No toca
+  audio: arma colas con `toPlayerTracks`/`musicToPlayerTracks` y se las da a
+  `PlayerContext.play()`. `PlayerTrack` ahora dice de dónde viene (`from`:
+  dedicatoria, playlist, búsqueda o fondo) y trae la carátula; el tipo
+  `preview` es un audio con enlace directo (vista previa de iTunes o la canción
+  de fondo) que `MiniPlayer` toca con `<audio>`.
+- Puerto `MusicRepository` (`data/ports.ts`): `search`, playlists y sus
+  canciones. En Supabase la búsqueda es la Edge Function `music-search`
+  (YouTube Data API con el secreto `YOUTUBE_API_KEY`; si no, iTunes Search API)
+  y las playlists son las tablas `music_playlists` y `music_playlist_songs`
+  (migración `20261209000100`, RLS sólo para la dueña). En el modo demo
+  (`data/demo/demoMusic.ts`) se busca en `DEMO_CATALOG`.
+- Las reglas puras están en `src/domain/music.ts` (`sanitizeTrack`, carátulas
+  permitidas, nombres, orden, duración), con pruebas. La CSP abre `img-src` a
+  `https://i.ytimg.com` y `https://*.mzstatic.com` para las carátulas.
 
 ### Avisos
 

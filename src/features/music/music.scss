@@ -1,0 +1,245 @@
+@use "abstracts" as *;
+
+// Reproductor de música (MusicHub): el panel que abre el ícono ♪ de la portada.
+.music-hub {
+  display: grid;
+  align-content: start;
+  gap: space(4);
+  min-width: 0;
+  // Misma altura en las tres pestañas: el panel no salta al cambiar.
+  min-height: min(62dvh, 560px);
+
+  &__tabs {
+    width: 100%;
+
+    .tab { flex: 1; }
+
+    @include below(sm) {
+      .tab { padding-inline: space(2); font-size: 0.82rem; }
+    }
+  }
+}
+
+.music-panel {
+  min-width: 0;
+
+  &__intro,
+  &__note { margin: 0; font-size: 0.9rem; }
+
+  &__actions {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: space(2);
+  }
+
+  &__link { font-size: 0.9rem; font-weight: 600; }
+  &__back { justify-self: start; }
+}
+
+.music-search {
+  display: flex;
+  gap: space(2);
+  align-items: center;
+
+  .input { flex: 1; min-width: 0; }
+  .btn { flex: none; }
+}
+
+.music-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: space(2);
+}
+
+.music-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(3);
+  padding: space(2);
+  min-width: 0;
+  @include surface(var(--radius-sm));
+
+  &.is-playing {
+    border-color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+
+  &--feature { background: var(--c-surface-2); }
+
+  &__art {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--c-surface-2);
+
+    &--emoji {
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+    }
+  }
+
+  &__main {
+    // Si no caben los botones de ordenar, bajan a otra línea (en el celular).
+    flex: 1 1 140px;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  &__title {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+
+  &__meta {
+    font-size: 0.8rem;
+    @include truncate;
+  }
+
+  &__tools {
+    display: flex;
+    flex: none;
+    gap: 0;
+    margin-left: auto;
+  }
+
+  @include below(sm) {
+    gap: space(2);
+
+    &__art { width: 40px; height: 40px; }
+    &__tools .btn { width: 32px; height: 32px; }
+  }
+}
+
+// Menú «Agregar a…»: debajo de la canción, a todo lo ancho de la fila.
+.music-add {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(1);
+  padding-top: space(1);
+  border-top: 1px dashed var(--c-border);
+
+  &__toggle.is-open { background: var(--c-primary-soft); }
+
+  &__title { font-size: 0.8rem; margin-right: space(1); }
+
+  &__item {
+    border: 1px solid var(--c-border);
+    background: var(--c-surface);
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    color: var(--c-text);
+    font: inherit;
+    font-size: 0.88rem;
+    max-width: 100%;
+    @include truncate;
+
+    &:hover,
+    &:focus-visible { background: var(--c-primary-soft); }
+    &:disabled { opacity: 0.6; cursor: wait; }
+
+    &.is-in { border-color: var(--c-primary); }
+    &--new { font-weight: 600; color: var(--c-primary); border-style: dashed; }
+  }
+}
+
+// Mis playlists.
+.music-playlists {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: space(3);
+
+  @include below(sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.music-playlist {
+  width: 100%;
+  display: grid;
+  gap: space(1);
+  padding: space(2);
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--c-text);
+  cursor: pointer;
+
+  &__cover {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--c-primary-soft);
+
+    &--emoji {
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+    }
+  }
+
+  &__name { font-weight: 700; @include truncate; }
+  &__count { font-size: 0.8rem; }
+}
+
+.music-detail {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: space(3);
+    min-width: 0;
+  }
+
+  &__emoji { font-size: 2.2rem; line-height: 1; flex: none; }
+
+  &__title {
+    display: grid;
+    min-width: 0;
+
+    h3 { margin: 0; overflow-wrap: anywhere; }
+  }
+
+  &__rename {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    flex: 1;
+
+    .input { flex: 1 1 160px; min-width: 0; }
+  }
+
+  &__delete { color: var(--c-danger); }
+
+  &__emojis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1);
+  }
+
+  &__emoji-option {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--c-surface-2);
+    cursor: pointer;
+    font-size: 1.1rem;
+
+    &[aria-checked="true"] { border-color: var(--c-primary); background: var(--c-primary-soft); }
+  }
+}

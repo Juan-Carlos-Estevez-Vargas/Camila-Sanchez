@@ -30,6 +30,12 @@ export interface Release {
 /** De la más nueva a la más antigua. */
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-09",
+    news: [
+      { id: "musicPlayer", icon: "🎵", requires: PERMISSIONS.dedicationsUse, tour: "/" },
+    ],
+  },
+  {
     id: "2026-11-18",
     news: [
       { id: "taskStatus", icon: "⏳", requires: PERMISSIONS.listsUse },

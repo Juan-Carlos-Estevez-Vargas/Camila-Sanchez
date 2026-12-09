@@ -14,6 +14,7 @@ import { goodbye } from "./goodbye";
 import { install } from "./install";
 import { legal } from "./legal";
 import { lists } from "./lists";
+import { music } from "./music";
 import { notes } from "./notes";
 import { site } from "./site";
 import { special } from "./special";
@@ -23,4 +24,4 @@ import { tour } from "./tour";
 import { ui } from "./ui";
 import { whatsNew } from "./whatsNew";
 
-export default { admin, app, auth, bouquet, chat, common, dates, dedications, donate, errors, forYou, goodbye, install, legal, lists, notes, site, special, superAdmin, theme, tour, ui, whatsNew };
+export default { admin, app, auth, bouquet, chat, common, dates, dedications, donate, errors, forYou, goodbye, install, legal, lists, music, notes, site, special, superAdmin, theme, tour, ui, whatsNew };

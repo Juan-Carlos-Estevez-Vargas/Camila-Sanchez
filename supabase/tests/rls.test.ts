@@ -968,3 +968,49 @@ describe("actividad: sólo el admin la ve; cada quien registra la suya", () => {
     await expect(as(null, `select activity_track('${S1}', '${V1}', '{}'::jsonb, '/x', 'otra', 1)`)).rejects.toThrow(/permission denied|iniciar sesión/);
   });
 });
+
+describe("playlists del reproductor de música (privadas de cada persona)", () => {
+  const YT = "https://www.youtube.com/watch?v=2Vv-BfVoq4g";
+  let PLAYLIST = "";
+
+  it("la dueña la pone la base y sólo ella ve sus playlists y canciones", async () => {
+    const [row] = await as<{ id: string; owner_id: string }>(CAMI,
+      `insert into music_playlists (name, owner_id) values ('Para el carro', '${JUAN}') returning id, owner_id`);
+    PLAYLIST = row!.id;
+    expect(row!.owner_id).toBe(CAMI);
+    await as(CAMI, `insert into music_playlist_songs (playlist_id, title, source, url) values ('${PLAYLIST}', 'Perfect', 'youtube', '${YT}')`);
+    expect(await as(CAMI, "select name from music_playlists")).toEqual([{ name: "Para el carro" }]);
+    expect(await as(CAMI, "select count(*)::int as n from music_playlist_songs")).toEqual([{ n: 1 }]);
+    expect(await as(JUAN, "select count(*)::int as n from music_playlists")).toEqual([{ n: 0 }]);
+    expect(await as(JUAN, "select count(*)::int as n from music_playlist_songs")).toEqual([{ n: 0 }]);
+    expect(await as(null, "select count(*)::int as n from music_playlists")).toEqual([{ n: 0 }]);
+  });
+
+  it("nadie más puede agregar, cambiar ni borrar en una playlist ajena", async () => {
+    await expect(as(JUAN, `insert into music_playlist_songs (playlist_id, title, source, url) values ('${PLAYLIST}', 'x', 'youtube', '${YT}')`))
+      .rejects.toThrow(/row-level security/);
+    expect(await as(JUAN, `update music_playlists set name = 'mía' where id = '${PLAYLIST}' returning id`)).toEqual([]);
+    expect(await as(JUAN, `delete from music_playlists where id = '${PLAYLIST}' returning id`)).toEqual([]);
+    await expect(as(JUAN, `select reorder_music_playlist('${PLAYLIST}', array[]::uuid[])`)).rejects.toThrow(/no es tuya/);
+    expect(await as(CAMI, `select name from music_playlists where id = '${PLAYLIST}'`)).toEqual([{ name: "Para el carro" }]);
+  });
+
+  it("sólo acepta enlaces https del servicio que dice y carátulas de YouTube o Apple", async () => {
+    const insert = (source: string, url: string, art = "null") => as(CAMI,
+      `insert into music_playlist_songs (playlist_id, title, source, url, artwork_url) values ('${PLAYLIST}', 'x', '${source}', '${url}', ${art})`);
+    await expect(insert("preview", "https://evil.example/a.m4a")).rejects.toThrow(/music_playlist_songs_source/);
+    await expect(insert("youtube", "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC")).rejects.toThrow(/music_playlist_songs_source/);
+    await expect(insert("link", "http://example.com/x")).rejects.toThrow(/check/);
+    await expect(insert("youtube", YT, "'https://evil.example/x.jpg'")).rejects.toThrow(/check/);
+    await insert("preview", "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/a.m4a", "'https://is1-ssl.mzstatic.com/image/x.jpg'");
+  });
+
+  it("reordena con una llamada y borrar la playlist borra sus canciones", async () => {
+    const ids = (await as<{ id: string }>(CAMI, `select id from music_playlist_songs where playlist_id = '${PLAYLIST}' order by position`)).map((r) => r.id);
+    await as(CAMI, `select reorder_music_playlist('${PLAYLIST}', array['${ids[1]}', '${ids[0]}']::uuid[])`);
+    const after = (await as<{ id: string }>(CAMI, `select id from music_playlist_songs where playlist_id = '${PLAYLIST}' order by position`)).map((r) => r.id);
+    expect(after).toEqual([ids[1], ids[0]]);
+    await as(CAMI, `delete from music_playlists where id = '${PLAYLIST}'`);
+    expect(await as(CAMI, "select count(*)::int as n from music_playlist_songs")).toEqual([{ n: 0 }]);
+  });
+});

@@ -16,7 +16,7 @@ export const tour = {
   superMenu: "Usuarios, permisos, apariencia, secciones, ajustes y auditoría. Desde aquí también llegas al panel de contenido.",
   steps: {
     "site": { title: "Nuestra historia", body: "Desplázate hacia abajo: fotos, contadores, hitos, fechas y notitas. Toca una foto para verla en grande." },
-    "music": { title: "Música", body: "Pon o pausa la canción de fondo cuando quieras." },
+    "music": { title: "Música", body: "Toca aquí para escuchar nuestra playlist, buscar canciones y armar tus propias playlists." },
     "login-form": { title: "Entrar", body: "Escribe tu correo y tu contraseña. Si estás en un computador compartido, desmarca «Mantener la sesión» para que se cierre al cerrar la pestaña." },
     "login-modes": { title: "Otras formas de entrar", body: "Puedes pedir un enlace mágico al correo o recuperar tu contraseña si la olvidaste." },
     "invite": { title: "Tu invitación", body: "Elige tu nombre y una contraseña de al menos 10 caracteres. La invitación sólo sirve una vez y caduca." },

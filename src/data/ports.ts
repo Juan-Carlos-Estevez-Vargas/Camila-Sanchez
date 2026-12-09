@@ -15,6 +15,7 @@ import type {
   Dedication, DedicationPhoto, DedicationSong, DedicationWithMedia,
 } from "@/domain/types";
 import type { LegalConsent } from "@/domain/legal";
+import type { MusicPlaylist, MusicPlaylistSong, MusicPlaylistWithSongs, MusicSearchResult, MusicTrack } from "@/domain/music";
 import type { BouquetNote } from "@/domain/bouquets";
 import type { SpecialDayId } from "@/domain/specialDays";
 
@@ -356,6 +357,25 @@ export interface DedicationsRepository {
   resolveMedia(paths: string[]): Promise<Map<string, string>>;
 }
 
+/**
+ * El reproductor de música: buscar canciones y las playlists propias. Cada
+ * persona sólo ve y cambia las suyas (RLS en la base de datos).
+ */
+export interface MusicRepository {
+  /** Canciones para la búsqueda (YouTube si hay clave; si no, iTunes con 30 s). */
+  search(query: string): Promise<MusicSearchResult>;
+  /** Mis playlists con sus canciones. */
+  listPlaylists(): Promise<MusicPlaylistWithSongs[]>;
+  createPlaylist(input: { name: string; emoji: string }): Promise<MusicPlaylist>;
+  updatePlaylist(id: Uuid, patch: Partial<{ name: string; emoji: string }>): Promise<MusicPlaylist>;
+  /** Borra también sus canciones. */
+  deletePlaylist(id: Uuid): Promise<void>;
+  addSong(playlistId: Uuid, track: MusicTrack): Promise<MusicPlaylistSong>;
+  removeSong(id: Uuid): Promise<void>;
+  /** Nuevo orden de las canciones de una playlist. */
+  reorderSongs(playlistId: Uuid, orderedIds: Uuid[]): Promise<void>;
+}
+
 export type MyProfilePatch = Partial<Pick<Profile, "displayName" | "avatarEmoji" | "bio" | "birthday">>;
 
 export interface NewUserInput {
@@ -485,7 +505,8 @@ export type RealtimeTable =
   | "chat_contacts" | "chat_participants" | "chat_reactions" | "chat_hidden_messages"
   | "todo_lists" | "todo_list_members" | "todo_items" | "todo_materials" | "todo_item_images"
   | "dedications" | "dedication_photos" | "dedication_songs" | "dedication_views"
-  | "activity_sessions" | "activity_page_views" | "bouquet_notes";
+  | "activity_sessions" | "activity_page_views" | "bouquet_notes"
+  | "music_playlists" | "music_playlist_songs";
 
 export interface RealtimeChange<T = Record<string, unknown>> {
   table: RealtimeTable;
@@ -527,6 +548,7 @@ export interface Backend {
   readonly messaging: MessagingRepository;
   readonly lists: ListsRepository;
   readonly dedications: DedicationsRepository;
+  readonly music: MusicRepository;
   readonly users: UserRepository;
   readonly activity: ActivityRepository;
   readonly invitations: InvitationRepository;
