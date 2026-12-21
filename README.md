@@ -111,7 +111,7 @@ Funciona en dos modos:
 | Listas compartidas como tareas: pendiente, en progreso o hecha, si se hizo a tiempo o con cuántos días de retraso, subtareas, materiales, fotos, fechas y responsables, en vivo | `/listas` | `lists.use` |
 | Dedicatorias para alguien o para todos: un mensaje, fotos y canciones. Todas las canciones forman una playlist que suena dentro de la app, se exporta (`.m3u8`, cola de YouTube, enlaces de Spotify o texto) y se le importan canciones pegando enlaces o abriendo un `.m3u` | `/dedicatorias` y `/dedicatorias/playlist` | `dedications.use` |
 | «Para ti»: carta a pantalla completa en tarjetas («No quiero perderte…») que se pasan tocando o deslizando, con «Iris» de Dean Lewis de fondo y un «Te amo» al final | `/para-ti` | Pública (fuera de buscadores) |
-| «Hasta siempre»: la carta de despedida, en nueve tarjetas con párrafos a mano, con «Lloro por ti» de Enrique Iglesias de fondo y un «Sé feliz, Cami.» al final. En el inicio sale la tarjeta «Tengo algo que decirte» hasta que se abre | `/despedida` | Pública (fuera de buscadores) |
+| «Hasta siempre»: la carta de despedida, en nueve tarjetas con párrafos a mano, con «Lloro por ti» de Enrique Iglesias de fondo y un «Sé feliz, Cami.» al final. En el inicio sale la tarjeta «Tengo algo que decirte» hasta que se abre, sólo mientras la relación esté terminada | `/despedida` | Pública (fuera de buscadores) |
 | Perfil: nombre, foto o icono, frase y cumpleaños (dentro de Mi cuenta) | `/cuenta/perfil` | Cualquier cuenta |
 | Mis colores: cada persona elige su paleta sin cambiársela a nadie (dentro de Mi cuenta) | `/cuenta/colores` | Cualquier cuenta |
 | Mi cuenta: menú a la izquierda (en el celular, pestañas arriba) con Mi perfil, Mis colores, Idioma, App y avisos, Seguridad (contraseña, verificación en dos pasos opcional y sesiones) y Privacidad; la opción elegida se abre en el centro | `/cuenta/*` | Cualquier cuenta |
@@ -143,7 +143,8 @@ buscadores ([diagrama](docs/DIAGRAMAS.md#carta-para-ti)).
 
 **«Hasta siempre» 💌.** En `/despedida` está la carta de despedida de Juan, con
 el mismo diseño y la misma página que «Para ti» (`ForYouPage` con
-`letter="goodbye"`). Al abrir el inicio, a los pocos segundos sale abajo la
+`letter="goodbye"`). Mientras la relación esté terminada
+(`site_settings.relationship_end`), al abrir el inicio, a los pocos segundos sale abajo la
 tarjeta terracota «Tengo algo que decirte» («Juan te dejó una última carta»)
 con **Ábrela** y **Luego**; deja de salir en ese navegador cuando la carta se
 abre (`goodbye-seen`). Tiene una portada («Para ti, Cami» y **Ábrela**), nueve
@@ -249,8 +250,16 @@ Si a ella le sale el ramo de gerberas, la ventana espera a que lo cierre.
   <img src="docs/capturas/fecha-musica.png" alt="Halloween con el aviso «Hoy suena música suave por Halloween» y los botones ¡Que suene! y Apagar música, y el botón de silencio abajo a la izquierda" width="640">
 </p>
 
-**Fin de la relación.** La relación terminó el 31 de octubre de 2026, y la
-app lo refleja con respeto: el contador de tiempo juntos se queda quieto en ese
+**Volvimos 💞.** El 21 de diciembre de 2026 se reanudó la cuenta de novios: la
+migración `…1221000100_relationship_resume` quita la fecha de fin, así que el
+contador vuelve a sumar cada segundo desde el 31 de mayo de 2025, la portada
+dice otra vez «juntos desde…», el aniversario se celebra de nuevo y vuelven
+«Y contando…» y «Navidad juntos». La tarjeta «Tengo algo que decirte» del
+inicio sólo sale mientras la relación esté terminada; la carta sigue en
+`/despedida` por si se quiere releer.
+
+**Fin de la relación.** Entre el 31 de octubre y el 21 de diciembre de 2026 la
+relación estuvo terminada, y la app lo reflejó con respeto: el contador de tiempo juntos se queda quieto en ese
 día (518 días, 17 meses) en vez de seguir sumando, la portada dice «Del 31 de
 mayo de 2025 al 31 de octubre de 2026» y el aniversario deja de celebrarse
 (ni tema del día ni cuenta regresiva). También se ocultan el subtítulo del
