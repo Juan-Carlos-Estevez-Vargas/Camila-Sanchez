@@ -38,4 +38,13 @@
   left: space(4);
   bottom: calc(#{space(4)} + env(safe-area-inset-bottom));
   box-shadow: var(--shadow);
+  font-size: 1.2rem;
+
+  // Con la música de una fecha especial: al lado de su botón.
+  &--beside { left: calc(#{space(4)} + 56px); }
+
+  // En el celular, mientras está el aviso de instalar la app, sube por encima de él.
+  @include below(md) {
+    body:has(.install-banner) & { bottom: calc(#{space(4)} + 104px + env(safe-area-inset-bottom)); }
+  }
 }

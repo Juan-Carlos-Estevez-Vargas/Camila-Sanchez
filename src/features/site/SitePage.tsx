@@ -11,7 +11,7 @@ import { InterruptionHost } from "./InterruptionHost";
 import { ForYouInvite } from "@/features/forYou/ForYouInvite";
 import { LATEST_LETTER } from "@/domain/forYou";
 import { relationshipEnded } from "@/domain/relationship";
-import { MusicToggle } from "./MusicToggle";
+import { MusicButton } from "./MusicToggle";
 import { renderSection } from "./sections/registry";
 import "./styles/site.scss";
 import { useT } from "@/i18n";
@@ -97,8 +97,9 @@ export default function SitePage() {
           </Reveal>
         ))}
       </main>
-      {/* En una fecha especial con música, su botón ocupa este lugar. */}
-      {content.settings.musicUrl && !(day && content.settings.effects.specialDays.music) && <MusicToggle url={content.settings.musicUrl} />}
+      {/* El ícono ♪: abre el reproductor de música (o, sin cuenta, la canción de fondo).
+          En una fecha especial con música, su botón ocupa este lugar y éste va al lado. */}
+      <MusicButton url={content.settings.musicUrl || null} beside={!!(day && content.settings.effects.specialDays.music)} />
     </>
   );
 }

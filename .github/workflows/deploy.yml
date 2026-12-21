@@ -21,6 +21,9 @@
 #              (opcionales, para que los correos de recuperación lleguen a
 #               cualquiera: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS,
 #               SMTP_SENDER_EMAIL)
+#              (opcional, buscador de canciones con YouTube: YOUTUBE_API_KEY,
+#               una clave de la YouTube Data API v3. Sin ella, el buscador usa
+#               iTunes y da vistas previas de 30 segundos)
 #              (opcional, CAPTCHA contra bots: TURNSTILE_SECRET_KEY. Antes de
 #               ponerlo, VITE_TURNSTILE_SITE_KEY tiene que estar en Netlify y
 #               publicado; si no, nadie podría entrar)
@@ -161,6 +164,7 @@ jobs:
         if: steps.config.outputs.ready == 'true'
         env:
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           supabase secrets set --project-ref "$PROJECT_REF" "ALLOWED_ORIGIN=${SITE_URL%/}"
           # redeem-invite comprueba el CAPTCHA sólo si tiene este secreto.
@@ -171,6 +175,11 @@ jobs:
           fi
           supabase functions deploy admin-users --project-ref "$PROJECT_REF" --use-api
           supabase functions deploy redeem-invite --project-ref "$PROJECT_REF" --use-api --no-verify-jwt
+          # Buscador de canciones: con YOUTUBE_API_KEY busca en YouTube; sin ella, en iTunes.
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            supabase secrets set --project-ref "$PROJECT_REF" "YOUTUBE_API_KEY=$YOUTUBE_API_KEY" > /dev/null
+          fi
+          supabase functions deploy music-search --project-ref "$PROJECT_REF" --use-api
 
       # Avisos al celular (Web Push). Las claves se crean una sola vez y quedan
       # guardadas como secretos de Supabase; si se cambiaran, los celulares

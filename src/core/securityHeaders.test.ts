@@ -52,9 +52,10 @@ describe("cabeceras de seguridad", () => {
     expect(csp).not.toContain("unsafe-eval");
   });
 
-  it("las imágenes sólo vienen del propio sitio o de Supabase", () => {
+  it("las imágenes sólo vienen del propio sitio, de Supabase o las carátulas del reproductor de música", () => {
     const imgSrc = netlify["Content-Security-Policy"]!.split(";").map((d) => d.trim()).find((d) => d.startsWith("img-src"));
-    expect(imgSrc).toBe("img-src 'self' data: blob: https://*.supabase.co");
+    // i.ytimg.com: miniaturas de YouTube; *.mzstatic.com: carátulas de iTunes.
+    expect(imgSrc).toBe("img-src 'self' data: blob: https://*.supabase.co https://i.ytimg.com https://*.mzstatic.com");
   });
 
   it("sólo se incrustan los reproductores de YouTube (sin cookies) y Spotify", () => {

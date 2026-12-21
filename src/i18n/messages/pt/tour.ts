@@ -17,7 +17,7 @@ export const tour: Messages["tour"] = {
   superMenu: "Usuários, permissões, aparência, seções, ajustes e auditoria. Daqui você também chega ao painel de conteúdo.",
   steps: {
     "site": { title: "Nossa história", body: "Role para baixo: fotos, contadores, marcos, datas e bilhetinhos. Toque numa foto para vê-la em tamanho grande." },
-    "music": { title: "Música", body: "Toque ou pause a música de fundo quando quiser." },
+    "music": { title: "Música", body: "Toque aqui para ouvir nossa playlist, buscar músicas e montar suas próprias playlists." },
     "login-form": { title: "Entrar", body: "Escreva seu e-mail e sua senha. Se estiver num computador compartilhado, desmarque «Manter a sessão» para que ela feche ao fechar a aba." },
     "login-modes": { title: "Outras formas de entrar", body: "Você pode pedir um link mágico por e-mail ou recuperar sua senha se a esqueceu." },
     "invite": { title: "Seu convite", body: "Escolha seu nome e uma senha de pelo menos 10 caracteres. O convite serve uma única vez e vence." },

@@ -33,6 +33,7 @@ import type {
 import type { Backend, ListsRepository, RealtimeChange, RealtimeTable } from "@/data/ports";
 import { createDemoChat, seedDemoChat, upgradeDemoChat, type DemoChatState } from "./demoChat";
 import { createDemoDedications, dropDemoMedia, type DemoDedicationsState } from "./demoDedications";
+import { createDemoMusic, type DemoMusicState } from "./demoMusic";
 import { SEED_DATES, SEED_MILESTONES, SEED_PHOTOS, SEED_SECTIONS, SEED_SETTINGS } from "./seed";
 import { SEED_TRANSLATIONS } from "./seedTranslations";
 
@@ -68,7 +69,7 @@ interface DemoRecovery {
   expiresAt: string;
 }
 
-interface DemoState extends Omit<DemoChatState, "users" | "notifications">, DemoDedicationsState {
+interface DemoState extends Omit<DemoChatState, "users" | "notifications">, DemoDedicationsState, DemoMusicState {
   settings: SiteSettings;
   sections: Section[];
   photos: Photo[];
@@ -150,6 +151,8 @@ function baseState(): DemoState {
     dedicationPhotos: [],
     dedicationSongs: [],
     dedicationViews: [],
+    musicPlaylists: [],
+    musicPlaylistSongs: [],
     users: DEMO_ACCOUNTS.map((a) => ({
       id: uuid(), email: a.email, password: a.password, displayName: a.displayName,
       role: a.role, isActive: true, avatarUrl: null, createdAt: DEMO_ACCOUNTS_SINCE, themeColors: null,
@@ -724,6 +727,12 @@ const demoDedications = createDemoDedications({
   forgetMedia: (paths) => dropDemoMedia(paths, objectUrls),
 });
 
+const demoMusic = createDemoMusic({
+  state: () => database().state,
+  commit: (change) => database().commit(change),
+  me: () => require(PERMISSIONS.dedicationsUse),
+});
+
 export const demoBackend: Backend = {
   mode: "demo",
 
@@ -1078,6 +1087,7 @@ export const demoBackend: Backend = {
 
   lists: demoLists,
   dedications: demoDedications,
+  music: demoMusic,
 
   users: {
     async getProfile(id) {

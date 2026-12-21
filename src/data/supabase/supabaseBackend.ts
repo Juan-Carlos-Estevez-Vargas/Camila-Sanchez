@@ -1,7 +1,7 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { AppError, fromServer } from "@/core/errors";
 import type {
-  ActivityRepository, AuthGateway, Backend, ContentRepository, DedicationInput, DedicationsRepository, InvitationRepository, LegalRepository, ListsRepository, MessagingRepository, PhotoRepository,
+  ActivityRepository, AuthGateway, Backend, ContentRepository, DedicationInput, DedicationsRepository, InvitationRepository, LegalRepository, ListsRepository, MessagingRepository, MusicRepository, PhotoRepository,
   PushRepository, RealtimeChange, RealtimeGateway, RealtimeTable, UserRepository,
 } from "@/data/ports";
 import { clearPrivateCaches, readCache, writeCache } from "@/data/localCache";
@@ -10,6 +10,7 @@ import { expiryFromNow, generateInviteToken, hashInviteToken } from "@/domain/in
 import { nextDueOf, progressOf } from "@/domain/lists";
 import { bySongPosition, parseSongLink, AUDIO_TYPES, type AudioExtension } from "@/domain/songs";
 import { sanitizeColors } from "@/domain/palettes";
+import { normalizeQuery, sanitizeTrack, sortPlaylists } from "@/domain/music";
 import { isSurpriseFor } from "@/domain/surprises";
 import { RECOVERY_PATH } from "@/domain/recovery";
 import { normalizeCode } from "@/domain/totp";
@@ -823,6 +824,54 @@ const dedications: DedicationsRepository = {
   resolveMedia: (paths) => signedUrls(DEDICATION_BUCKET, paths),
 };
 
+const music: MusicRepository = {
+  async search(query) {
+    const q = normalizeQuery(query);
+    const result = await invokeFunction<{ provider?: string; tracks?: unknown[] }>("music-search", { query: q });
+    return {
+      provider: result.provider === "youtube" ? "youtube" : "itunes",
+      tracks: (result.tracks ?? []).flatMap((t) => sanitizeTrack(t) ?? []),
+    };
+  },
+  async listPlaylists() {
+    const rows = await unwrap<Row[]>(sb().from("music_playlists")
+      .select("*, music_playlist_songs(*)").order("updated_at", { ascending: false }));
+    return sortPlaylists(rows.map((r) => ({
+      playlist: map.toMusicPlaylist(r),
+      songs: ((r.music_playlist_songs as Row[] | null) ?? []).map(map.toMusicPlaylistSong),
+    })));
+  },
+  async createPlaylist(input) {
+    return map.toMusicPlaylist(await unwrap<Row>(sb().from("music_playlists")
+      .insert({ name: input.name.trim(), emoji: input.emoji }).select().single()));
+  },
+  async updatePlaylist(id, patch) {
+    const row: Row = {};
+    if (patch.name !== undefined) row.name = patch.name.trim();
+    if (patch.emoji !== undefined) row.emoji = patch.emoji;
+    const rows = await unwrap<Row[]>(sb().from("music_playlists").update(row).eq("id", id).select());
+    if (!rows[0]) throw new AppError("Esa playlist no existe.");
+    return map.toMusicPlaylist(rows[0]);
+  },
+  async deletePlaylist(id) {
+    await unwrap(sb().from("music_playlists").delete().eq("id", id));
+  },
+  async addSong(playlistId, track) {
+    const clean = sanitizeTrack(track);
+    if (!clean) throw new AppError("Esa canción no se puede guardar.");
+    return map.toMusicPlaylistSong(await unwrap<Row>(sb().from("music_playlist_songs").insert({
+      playlist_id: playlistId, title: clean.title, artist: clean.artist, source: clean.source, url: clean.url,
+      artwork_url: clean.artworkUrl, duration_sec: clean.durationSec,
+    }).select().single()));
+  },
+  async removeSong(id) {
+    await unwrap(sb().from("music_playlist_songs").delete().eq("id", id));
+  },
+  async reorderSongs(playlistId, orderedIds) {
+    await unwrap(sb().rpc("reorder_music_playlist", { p_playlist: playlistId, p_ids: orderedIds }));
+  },
+};
+
 /**
  * Llama a una Edge Function. Sus mensajes de error ya están en español y
  * pensados para el usuario, así que se muestran tal cual.
@@ -1077,6 +1126,7 @@ export const supabaseBackend: Backend = {
   messaging,
   lists,
   dedications,
+  music,
   users,
   activity,
   invitations,

@@ -24,6 +24,7 @@ import { CookieBanner } from "@/features/legal/CookieBanner";
 import { AppStatus } from "@/features/install/AppStatus";
 import { InstallBanner } from "@/features/install/InstallBanner";
 import { PlayerProvider } from "@/features/player/PlayerContext";
+import { MusicHubHost } from "@/features/music/MusicHubHost";
 import { WhatsNew } from "@/features/whatsNew/WhatsNew";
 import { BouquetHost } from "@/features/bouquet/BouquetHost";
 import { INSTALL_PATH } from "@/core/seo";
@@ -109,6 +110,8 @@ function ThemedShell() {
         {/* El ramo de flores de la fecha especial (sólo para ella, después de aceptar los términos). */}
         <BouquetHost />
         <WhatsNew />
+        {/* El reproductor de música (ícono ♪ de la portada). */}
+        <MusicHubHost />
       </ConsentGate>
       <CookieBanner />
       <InstallBanner />

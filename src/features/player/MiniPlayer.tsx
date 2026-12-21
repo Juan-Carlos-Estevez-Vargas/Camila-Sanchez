@@ -3,8 +3,9 @@
  *   - YouTube incrustado (youtube-nocookie) y, al terminar el video, sigue
  *     con la próxima (la API del iframe avisa por postMessage);
  *   - Spotify incrustado (Spotify no avisa cuándo termina: se pasa con ⏭);
- *   - archivos de audio subidos, con <audio> y los controles del celular
- *     (Media Session) en la pantalla de bloqueo;
+ *   - archivos de audio subidos y audios con enlace directo (la vista previa
+ *     de iTunes del buscador y la canción de fondo), con <audio> y los
+ *     controles del celular (Media Session) en la pantalla de bloqueo;
  *   - otros enlaces: se ofrecen para abrir aparte.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import { embedUrl, EMBED_ORIGINS, songLink, type ParsedSongLink } from "@/domain
 import { useT } from "@/i18n";
 import { claimAudio, onAudioClaimed } from "@/services/audio/audioFocus";
 import { useBackend } from "@/state/BackendContext";
+import { openMusicHub } from "@/features/music/musicHubStore";
 import { usePlayer, type PlayerTrack } from "./PlayerContext";
 import "./player.scss";
 
@@ -116,8 +118,13 @@ function AudioStage({ track, onEnded, register, onPlaying }: StageProps) {
   const [failed, setFailed] = useState(false);
   const t = useT().dedications.player;
   const path = track.audioPath;
+  const direct = track.source === "preview" ? track.url : null;
 
   useEffect(() => {
+    if (direct) {
+      setUrl(direct);
+      return;
+    }
     if (!path) return;
     let active = true;
     backend.dedications.resolveMedia([path])
@@ -131,7 +138,7 @@ function AudioStage({ track, onEnded, register, onPlaying }: StageProps) {
     return () => {
       active = false;
     };
-  }, [backend, path]);
+  }, [backend, path, direct]);
 
   useEffect(() => {
     register({
@@ -177,8 +184,8 @@ function LinkStage({ track }: { track: PlayerTrack }) {
 }
 
 function Stage(props: StageProps) {
-  const link = songLink(props.track);
-  if (props.track.source === "audio") return <AudioStage {...props} />;
+  if (props.track.source === "audio" || props.track.source === "preview") return <AudioStage {...props} />;
+  const link = songLink({ source: props.track.source, url: props.track.url });
   if (link?.source === "youtube") return <YouTubeStage {...props} link={link} />;
   if (link?.source === "spotify") return <SpotifyStage link={link} track={props.track} />;
   return <LinkStage track={props.track} />;
@@ -190,8 +197,10 @@ function useMediaSession(track: PlayerTrack | null, next: () => void, previous: 
     if (!track || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title, artist: track.artist, album: `${track.emoji} ${track.dedicationTitle}`,
-        artwork: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+        title: track.title, artist: track.artist, album: `${track.from.emoji} ${track.from.title}`,
+        artwork: track.artworkUrl
+          ? [{ src: track.artworkUrl, sizes: "300x300" }]
+          : [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       });
       navigator.mediaSession.setActionHandler("nexttrack", next);
       navigator.mediaSession.setActionHandler("previoustrack", previous);
@@ -207,6 +216,17 @@ function useMediaSession(track: PlayerTrack | null, next: () => void, previous: 
       }
     };
   }, [track, next, previous]);
+}
+
+/** «De …»: lleva a la dedicatoria o abre la playlist en el reproductor de música. */
+function Origin({ from }: { from: PlayerTrack["from"] }) {
+  const t = useT().dedications.player;
+  if (from.kind === "dedication" && from.id) return <Link to={`/dedicatorias/${from.id}`}>{t.from(from.title)}</Link>;
+  return (
+    <button type="button" className="mini-player__origin" onClick={() => openMusicHub(from.kind === "playlist" ? "playlists" : from.kind === "search" ? "search" : "ours", from.id)}>
+      {t.from(from.title)}
+    </button>
+  );
 }
 
 export default function MiniPlayer() {
@@ -251,12 +271,14 @@ export default function MiniPlayer() {
   return (
     <section className={`mini-player card${compact ? " is-min" : ""}${inChat ? " is-chat" : ""}`} aria-label={t.region}>
       <div className="mini-player__bar">
-        <span className="mini-player__emoji" aria-hidden>{current.emoji}</span>
+        {current.artworkUrl
+          ? <img className="mini-player__art" src={current.artworkUrl} alt="" loading="lazy" />
+          : <span className="mini-player__emoji" aria-hidden>{current.from.emoji}</span>}
         <div className="mini-player__info">
           <strong className="mini-player__title">{current.title}</strong>
           <span className="mini-player__meta muted">
             {current.artist && <>{current.artist} · </>}
-            <Link to={`/dedicatorias/${current.dedicationId}`}>{t.from(current.dedicationTitle)}</Link>
+            <Origin from={current.from} />
           </span>
         </div>
         <div className="mini-player__controls">
