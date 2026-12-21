@@ -10,6 +10,7 @@ import { Reveal } from "./effects/Reveal";
 import { InterruptionHost } from "./InterruptionHost";
 import { ForYouInvite } from "@/features/forYou/ForYouInvite";
 import { LATEST_LETTER } from "@/domain/forYou";
+import { relationshipEnded } from "@/domain/relationship";
 import { MusicToggle } from "./MusicToggle";
 import { renderSection } from "./sections/registry";
 import "./styles/site.scss";
@@ -79,8 +80,9 @@ export default function SitePage() {
     <>
       <FloatingEffects effects={effects ?? content.settings.effects} />
       <InterruptionHost items={content.interruptions} />
-      {/* Lleva a la carta más reciente (hoy, la despedida) hasta que se abra. */}
-      <ForYouInvite letter={LATEST_LETTER} />
+      {/* Lleva a la carta más reciente (la despedida) hasta que se abra, sólo
+          mientras la relación esté terminada: si volvemos, deja de salir. */}
+      {relationshipEnded(content.settings) && <ForYouInvite letter={LATEST_LETTER} />}
       <main id="contenido-principal" className="site" data-tour="site">
         {sections.length === 0 && <EmptyState title={t.noSections} heading>{t.noSectionsHint}</EmptyState>}
         {sections.map((section, index) => (
