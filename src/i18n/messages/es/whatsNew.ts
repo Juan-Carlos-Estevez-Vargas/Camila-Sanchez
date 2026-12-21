@@ -10,7 +10,7 @@ export const whatsNew = {
   showHistory: "Ver todas las novedades",
   footerLink: "✨ Novedades",
   releases: {
-    "2026-12-09": {
+    "2026-12-21": {
       news: {
         musicPlayer: {
           title: "El ícono ♪ ahora es tu reproductor de música",

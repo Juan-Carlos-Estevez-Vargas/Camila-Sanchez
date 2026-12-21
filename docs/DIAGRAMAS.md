@@ -1143,8 +1143,9 @@ sólo la abre quien tiene `theme.manage` y no cuenta en la actividad.
 
 ## Fin de la relación
 
-Qué cambia cuando hay `relationship_end` (en la base real, el 31 de octubre de
-2026). No se borra nada: si se quita la fecha, todo vuelve a como estaba.
+Qué cambia cuando hay `relationship_end`. En la base real estuvo en el 31 de
+octubre de 2026 hasta el 21 de diciembre de 2026, cuando la migración
+`…1221000100_relationship_resume` la quitó y todo volvió a como estaba.
 
 ```mermaid
 flowchart TD
@@ -1157,6 +1158,8 @@ flowchart TD
   Q -- "sí" --> A["anniversaryStart() = null<br/>specialDayOn() ya no lo celebra"]
   Q -- "sí" --> CD["countdownDates() / pausedByEnd(): sin el aniversario<br/>ni las fechas only_together («Navidad juntos»)<br/>(portada, Fechas que esperamos, Panel)"]
   Q -- "sí" --> SUB["Contador sin subtítulo<br/>(«Y contando…» se oculta)"]
+  Q -- "no" --> NI["Sin tarjeta «Tengo algo que decirte»<br/>(la carta sigue en /despedida)"]
+  Q -- "sí" --> INV["Tarjeta «Tengo algo que decirte»<br/>en el inicio"]
   Q -- "sí" --> K["🎂 Cumpleaños, otras fechas, fotos,<br/>dedicatorias, chat y listas: igual"]
 ```
 
@@ -1175,6 +1178,22 @@ sequenceDiagram
   DB-->>RT: cambio en site_settings
   RT-->>App: recarga los ajustes
   Note over App: contador quieto, «Del … al …»,<br/>sin aniversario
+```
+
+Al reanudar la cuenta de novios (21 de diciembre de 2026) la fecha se quita con
+una migración; también se puede dejar vacía desde Ajustes del sitio.
+
+```mermaid
+sequenceDiagram
+  participant CI as Despliegue (merge a master)
+  participant DB as site_settings
+  participant RT as Realtime
+  participant App as App de quien mira
+
+  CI->>DB: migración …1221000100_relationship_resume<br/>relationship_end = null (si era 31/10/2026)
+  DB-->>RT: cambio en site_settings
+  RT-->>App: recarga los ajustes
+  Note over App: el contador vuelve a sumar desde el 31/05/2025,<br/>«Juntos desde…», aniversario, «Y contando…»,<br/>«Navidad juntos»; sin tarjeta de despedida
 ```
 
 ## Perfil de cada persona
@@ -1621,7 +1640,9 @@ reproductor flotante de las dedicatorias (`PlayerContext` + `MiniPlayer`).
 flowchart TD
   I["Ícono ♪ abajo a la izquierda<br/>(♫ mientras algo suena)"] --> S{"¿Tiene cuenta con<br/>dedications.use?"}
   S -- "no" --> BG{"¿Hay canción de fondo<br/>(settings.music_url)?"}
-  BG -- "sí" --> TG["Pone o pausa la canción de fondo<br/>(como antes)"]
+  BG -- "sí" --> KIND{"¿Es un enlace de<br/>YouTube o Spotify?"}
+  KIND -- "no (archivo de audio)" --> TG["Pone o pausa la canción<br/>de fondo con &lt;audio&gt;"]
+  KIND -- "sí" --> EMB["La toca el reproductor flotante<br/>(&lt;audio&gt; no puede con esos enlaces)"]
   BG -- "no" --> NONE["No se muestra"]
   S -- "sí" --> HUB["Abre el panel 🎵 Música"]
   HUB --> T1["Nuestra playlist<br/>todas las canciones de las dedicatorias<br/>+ la canción de fondo"]
@@ -1755,14 +1776,16 @@ flowchart LR
   L --> S1["forYou: «Iris», 6 tarjetas,<br/>final → /chat"]
   L --> S2["goodbye: «Lloro por ti», 9 tarjetas<br/>con letra más pequeña, final → /"]
   LP["LETTER_PATHS"] -.-> X["sin música de fechas especiales,<br/>aviso de instalar ni novedades"]
-  INV["ForYouInvite letter=LATEST_LETTER"] -->|«Tengo algo que decirte»| R2
+  RE{"relationshipEnded()?"} -->|sí| INV["ForYouInvite letter=LATEST_LETTER"]
+  RE -->|no| NO["sin tarjeta en el inicio"]
+  INV -->|«Tengo algo que decirte»| R2
 ```
 
 ```mermaid
 stateDiagram-v2
   state "Tarjeta «Tengo algo que decirte»" as Invitacion
   [*] --> Inicio: abre /
-  Inicio --> Invitacion: a los 1,2 s, si no la ha abierto<br/>ni pidió «Luego» en esta visita
+  Inicio --> Invitacion: a los 1,2 s, si la relación está terminada,<br/>no la ha abierto ni pidió «Luego» en esta visita
   Invitacion --> Portada: Ábrela 💌
   Invitacion --> Inicio: Luego (goodbye-later, sessionStorage)
   [*] --> Portada: enlace directo /despedida

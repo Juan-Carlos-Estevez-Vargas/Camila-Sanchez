@@ -26,7 +26,7 @@ import { Modal } from "@/ui/Modal";
 import { useAsync } from "@/ui/useAsync";
 import { useConfirm } from "@/ui/useConfirm";
 import { onRovingKeyDown, rovingTabIndex } from "@/ui/rovingFocus";
-import { musicToPlayerTracks, toPlayerTracks, usePlayer, type PlayerTrack } from "@/features/player/PlayerContext";
+import { backgroundTrack, musicToPlayerTracks, toPlayerTracks, usePlayer, type PlayerTrack } from "@/features/player/PlayerContext";
 import type { MusicHubTab } from "./musicHubStore";
 import "./music.scss";
 
@@ -150,22 +150,21 @@ function OursPanel({ play, playingKey }: { play(tracks: PlayerTrack[], start: nu
 
   useEffect(() => backend.realtime.subscribe([...DEDICATION_TABLES], () => void reload()), [backend, reload]);
 
-  const backgroundTrack: PlayerTrack | null = background ? {
-    key: `fondo:${background}`, title: t.ours.backgroundTitle, artist: content?.settings.siteTitle ?? "", source: "preview",
-    url: background, audioPath: null, artworkUrl: null, from: { kind: "background", id: null, title: t.ours.background, emoji: "💞" },
-  } : null;
+  const backgroundSong: PlayerTrack | null = background
+    ? backgroundTrack(background, { title: t.ours.backgroundTitle, artist: content?.settings.siteTitle ?? "", from: t.ours.background })
+    : null;
 
   return (
     <div className="music-panel stack">
       <p className="muted music-panel__intro">{t.ours.intro}</p>
-      {backgroundTrack && (
+      {backgroundSong && (
         <div className="music-row music-row--feature">
           <span className="music-row__art music-row__art--emoji" aria-hidden>💞</span>
           <span className="music-row__main">
             <strong className="music-row__title">{t.ours.background}</strong>
             <span className="music-row__meta muted">{t.ours.backgroundHint}</span>
           </span>
-          <PlayButton title={t.ours.background} playing={playingKey === backgroundTrack.key} onPlay={() => play([backgroundTrack], 0, false)} />
+          <PlayButton title={t.ours.background} playing={playingKey === backgroundSong.key} onPlay={() => play([backgroundSong], 0, false)} />
         </div>
       )}
       {loading && !data ? <Spinner /> : error && !data ? <p className="muted">{t.ours.loadError}</p> : queue.length === 0 ? (

@@ -5,7 +5,7 @@
  * sólo cuando hay algo sonando.
  */
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { shuffledOrder, type PlaylistTrack } from "@/domain/songs";
+import { parseSongLink, shuffledOrder, type PlaylistTrack } from "@/domain/songs";
 import { youtubeArtwork, type MusicTrack } from "@/domain/music";
 import type { SongSource, Uuid } from "@/domain/types";
 import { useAuth } from "@/state/AuthContext";
@@ -49,6 +49,28 @@ export function musicToPlayerTracks(tracks: readonly (MusicTrack & { id?: Uuid }
     key: track.id ?? `${index}:${track.url}`, title: track.title, artist: track.artist, source: track.source,
     url: track.url, audioPath: null, artworkUrl: track.artworkUrl, from,
   }));
+}
+
+/**
+ * La canción de fondo de la portada (settings.music_url) como canción del
+ * reproductor. Puede ser un enlace de YouTube o Spotify (suena su
+ * reproductor incrustado) o un archivo de audio (suena con <audio>).
+ */
+export function backgroundTrack(url: string, labels: { title: string; artist: string; from: string }): PlayerTrack {
+  const link = parseSongLink(url);
+  const embedded = link && link.source !== "link" ? link : null;
+  return {
+    key: `fondo:${url}`, title: labels.title, artist: labels.artist,
+    source: embedded ? embedded.source : "preview", url: embedded ? embedded.url : url, audioPath: null,
+    artworkUrl: embedded?.source === "youtube" ? youtubeArtwork(embedded.url) : null,
+    from: { kind: "background", id: null, title: labels.from, emoji: "💞" },
+  };
+}
+
+/** ¿Se puede tocar con <audio>? (los enlaces de YouTube o Spotify no). */
+export function isDirectAudio(url: string): boolean {
+  const link = parseSongLink(url);
+  return !link || link.source === "link";
 }
 
 interface PlayerState {

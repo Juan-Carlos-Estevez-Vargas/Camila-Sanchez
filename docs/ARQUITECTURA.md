@@ -251,8 +251,11 @@ cumpleaños (día y mes) y los días que faltan.
 - `site_settings.relationship_end` (migración `…1109000400_relationship_end`)
   guarda el día en que terminó la relación; se cambia en **Super → Ajustes del
   sitio** con el permiso `settings.manage` (lo vigila `guard_site_settings`) y
-  no puede ser antes de `relationship_start`. La migración la deja en el
-  31 de octubre de 2026.
+  no puede ser antes de `relationship_start`. La migración la dejó en el
+  31 de octubre de 2026 y `…1221000100_relationship_resume` la quitó el
+  21 de diciembre de 2026 (se reanudó la cuenta de novios).
+- `SitePage` sólo muestra la tarjeta de la carta de despedida
+  (`ForYouInvite letter=LATEST_LETTER`) si `relationshipEnded()`.
 - `domain/relationship.ts` (puro y probado) decide qué cambia con fecha de fin:
   `counterUntil()` congela el contador en ese día (a medianoche, sin reloj ni
   re-render), `anniversaryStart()` devuelve `null` para que `specialDayOn()` ya
@@ -594,7 +597,7 @@ Las cabeceras están en `public/_headers` (Netlify) y `vercel.json`; una prueba
   canciones. En Supabase la búsqueda es la Edge Function `music-search`
   (YouTube Data API con el secreto `YOUTUBE_API_KEY`; si no, iTunes Search API)
   y las playlists son las tablas `music_playlists` y `music_playlist_songs`
-  (migración `20261209000100`, RLS sólo para la dueña). En el modo demo
+  (migración `20261221000200`, RLS sólo para la dueña). En el modo demo
   (`data/demo/demoMusic.ts`) se busca en `DEMO_CATALOG`.
 - Las reglas puras están en `src/domain/music.ts` (`sanitizeTrack`, carátulas
   permitidas, nombres, orden, duración), con pruebas. La CSP abre `img-src` a
@@ -714,3 +717,4 @@ prueba comprueba que `supabase/setup.sql` esté al día).
 | `…1109000400_relationship_end` | Fin de la relación: `site_settings.relationship_end` (no antes del inicio, puesta en el 31 de octubre de 2026), `important_dates.only_together` y `guard_site_settings` que también la protege con `settings.manage` |
 | `…1118000100_list_task_status` | Tareas con estado: `todo_items.started_at`, `started_by` y `done_due_on`; `guard_todo_item` pone esas fechas y congela la fecha límite al terminar, y `notify_todo_item` avisa «⏳» al empezar una tarea |
 | `…1119000100_activity_tracking` | Seguimiento de actividad: tablas `activity_sessions` y `activity_page_views`, función `activity_track` (security definer), lectura sólo con `audit.view`, política restrictiva de dos pasos y publicación de Realtime; borra lo de más de 180 días |
+| `…1221000100_relationship_resume` | Se reanuda la cuenta de novios: quita `relationship_end` si sigue en el 31 de octubre de 2026 (si se cambió a mano no la toca) |
