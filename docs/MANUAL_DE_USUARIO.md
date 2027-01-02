@@ -96,8 +96,11 @@ ventana con tres pestañas:
 - **Buscar:** escribe el nombre de una canción o del artista y toca
   **Buscar**. Con ▶ la escuchas y con **＋** la agregas a una de tus playlists
   (o a una nueva). Si los resultados dicen «vistas previas de 30 segundos», es
-  un adelanto: para la canción completa toca **Buscar en YouTube ↗**, copia el
-  enlace del video y pégalo en el buscador. También puedes pegar directo un
+  un adelanto: para la canción completa toca **▶ Completa en YouTube ↗** debajo
+  de la canción (o copia el enlace del video y pégalo en el buscador). El aviso
+  dice por qué salieron vistas previas; si es porque hoy se acabaron las
+  búsquedas gratis de YouTube, al día siguiente vuelven, y lo que ya se había
+  buscado sigue saliendo completo. Lo que buscas es sólo tuyo: nadie más lo ve. También puedes pegar directo un
   enlace de YouTube o Spotify y ponerle nombre.
 - **Mis playlists:** escribe un nombre y toca **＋ Nueva playlist**. Al abrir
   una puedes escucharla, cambiarle el nombre o el icono, ordenar las canciones

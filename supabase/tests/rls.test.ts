@@ -1014,3 +1014,24 @@ describe("playlists del reproductor de música (privadas de cada persona)", () =
     expect(await as(CAMI, "select count(*)::int as n from music_playlist_songs")).toEqual([{ n: 0 }]);
   });
 });
+
+describe("búsquedas guardadas del buscador de canciones", () => {
+  const HASH = "a".repeat(64);
+
+  it("nadie las lee ni las escribe desde el navegador: no se sabe qué buscó la otra persona", async () => {
+    await db.query(`insert into music_search_cache (query_hash, tracks) values ('${HASH}', '[]')`);
+    const read = (uid: string | null) => as(uid, "select * from music_search_cache").catch(() => []);
+    expect(await read(CAMI)).toEqual([]);
+    expect(await read(JUAN)).toEqual([]);
+    expect(await read(null)).toEqual([]);
+    await expect(as(CAMI, `insert into music_search_cache (query_hash, tracks) values ('${"b".repeat(64)}', '[]')`)).rejects.toThrow();
+  });
+
+  it("sólo guarda el SHA-256 (nunca el texto buscado) y borra lo de más de 7 días", async () => {
+    await expect(db.query("insert into music_search_cache (query_hash, tracks) values ('lloro por ti', '[]')")).rejects.toThrow();
+    await db.query(`update music_search_cache set created_at = now() - interval '8 days' where query_hash = '${HASH}'`);
+    await db.query(`insert into music_search_cache (query_hash, tracks) values ('${"c".repeat(64)}', '[]')`);
+    const rows = await db.query<{ query_hash: string }>("select query_hash from music_search_cache");
+    expect(rows.rows.map((r) => r.query_hash)).toEqual(["c".repeat(64)]);
+  });
+});

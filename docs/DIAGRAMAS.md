@@ -1663,6 +1663,7 @@ sequenceDiagram
   participant App as SPA (Buscar)
   participant EF as music-search (Edge Function)
   participant YT as YouTube Data API v3
+  participant DB as music_search_cache
   participant IT as iTunes Search API
 
   C->>App: escribe «lloro por ti» → Buscar
@@ -1672,21 +1673,43 @@ sequenceDiagram
     App->>EF: { query } con su sesión (verify_jwt)
     EF->>EF: ¿dedications.use? · 30 búsquedas / 10 min
     alt secreto YOUTUBE_API_KEY
-      EF->>YT: search (música, incrustables, 15)
-      YT-->>EF: videos
-      EF-->>App: provider youtube: canciones completas
-    else sin clave, cuota agotada o error
+      EF->>DB: ¿SHA-256 de la búsqueda, de menos de 7 días?
+      alt ya se había buscado
+        DB-->>EF: resultados guardados (no gasta cuota)
+        EF-->>App: provider youtube: canciones completas
+      else nueva
+        EF->>YT: search (música, incrustables, 15) · 100 unidades
+        YT-->>EF: videos
+        EF->>DB: guarda (hash, resultados)
+        EF-->>App: provider youtube: canciones completas
+      end
+    end
+    opt sin clave, cuota agotada o error de YouTube
       EF->>IT: search (entity=song, país CO)
       IT-->>EF: canciones con previewUrl
-      EF-->>App: provider itunes: vistas previas de 30 s
+      EF-->>App: provider itunes + fallback (no_key · quota · error)
     end
     App->>App: sanitizeTrack: enlaces https del servicio,<br/>carátulas sólo de i.ytimg.com / *.mzstatic.com
-    App-->>C: resultados con ▶ y ＋, y «Buscar en YouTube ↗»
+    App->>App: guarda la búsqueda sólo para su cuenta (user.id)
+    App-->>C: resultados con ▶ y ＋, «Buscar en YouTube ↗»<br/>y, en cada vista previa, «▶ Completa en YouTube ↗»
   end
 ```
 
 En el modo demo no hay Edge Function: se busca en unas canciones de muestra
 (`DEMO_CATALOG`).
+
+### Lo de cada persona en el mismo dispositivo
+
+```mermaid
+flowchart LR
+  A["Juan busca y escucha<br/>en el celular"] --> OUT["Sale de su cuenta<br/>o entra otra"]
+  OUT --> U{"¿Cambió user.id?"}
+  U -- "sí" --> P["PlayerContext vacía la cola<br/>(no queda sonando lo de Juan)"]
+  U -- "sí" --> S["Buscar arranca vacío:<br/>lastSearch va con el id de la cuenta"]
+  S --> C["Camila sólo ve lo que ella busca"]
+  SH["Compartido a propósito:<br/>Nuestra playlist (dedicatorias)"] -.-> C
+  PR["Mis playlists: privadas por RLS"] -.-> C
+```
 
 ### Mis playlists: datos y permisos
 

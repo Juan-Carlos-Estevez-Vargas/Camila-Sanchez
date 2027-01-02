@@ -14,10 +14,11 @@ import { Link } from "react-router-dom";
 import { buildPlaylist, parseSongLink } from "@/domain/songs";
 import { youtubeSearchUrl } from "@/domain/specialMusic";
 import {
-  formatDuration, hasTrack, isSearchable, moveSong, normalizeQuery, playlistName, trackFromLink,
+  formatDuration, fullSongQuery, hasTrack, isSearchable, moveSong, normalizeQuery, playlistName, trackFromLink,
   type MusicPlaylistWithSongs, type MusicSearchResult, type MusicTrack,
 } from "@/domain/music";
 import { useT } from "@/i18n";
+import { useAuth } from "@/state/AuthContext";
 import { useBackend } from "@/state/BackendContext";
 import { useLocalizedContent } from "@/state/SiteContentStore";
 import { useToast } from "@/state/ToastContext";
@@ -36,8 +37,16 @@ const TABS: MusicHubTab[] = ["ours", "search", "playlists"];
 const PLAYLIST_EMOJIS = ["🎧", "💖", "🌙", "☀️", "🌹", "🎸", "💃", "😴", "🚗", "🌧️"];
 const SOURCE_BADGE: Record<MusicTrack["source"], string> = { youtube: "YouTube", spotify: "Spotify", preview: "", link: "🔗" };
 
-/** Lo último que se buscó (sigue ahí al volver a abrir el panel). */
-let lastSearch: { query: string; result: MusicSearchResult | null } = { query: "", result: null };
+/**
+ * Lo último que buscó cada quien (sigue ahí al volver a abrir el panel). Va con
+ * el id de la cuenta: si en el mismo celular o navegador entra otra persona,
+ * no ve lo que buscó la anterior.
+ */
+let lastSearch: { userId: string | null; query: string; result: MusicSearchResult | null } = { userId: null, query: "", result: null };
+
+function lastSearchOf(userId: string | null) {
+  return lastSearch.userId === userId ? lastSearch : { userId, query: "", result: null };
+}
 
 interface Props {
   tab: MusicHubTab;
@@ -206,8 +215,9 @@ function SearchPanel({ playlists, onPlaylistsChanged, play, playingKey }: {
 }) {
   const backend = useBackend();
   const t = useT().music;
-  const [query, setQuery] = useState(lastSearch.query);
-  const [result, setResult] = useState<MusicSearchResult | null>(lastSearch.result);
+  const userId = useAuth().user?.id ?? null;
+  const [query, setQuery] = useState(() => lastSearchOf(userId).query);
+  const [result, setResult] = useState<MusicSearchResult | null>(() => lastSearchOf(userId).result);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [linkTitle, setLinkTitle] = useState("");
@@ -217,8 +227,8 @@ function SearchPanel({ playlists, onPlaylistsChanged, play, playingKey }: {
 
   useEffect(() => input.current?.focus(), []);
   useEffect(() => {
-    lastSearch = { query, result };
-  }, [query, result]);
+    lastSearch = { userId, query, result };
+  }, [userId, query, result]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -276,7 +286,8 @@ function SearchPanel({ playlists, onPlaylistsChanged, play, playingKey }: {
       ) : (
         <>
           <p className="muted music-panel__note">
-            {result.provider === "youtube" ? t.search.full : result.provider === "demo" ? t.search.demo : t.search.previews}
+            {result.provider === "youtube" ? t.search.full : result.provider === "demo" ? t.search.demo
+              : `${t.search.previews} ${t.search.why[result.fallback ?? "no_key"]}`}
             {" "}<a href={youtubeSearchUrl(normalizeQuery(query))} target="_blank" rel="noopener noreferrer">{t.search.onYouTube}</a>
           </p>
           {tracks.length === 0 ? <p className="muted">{t.search.empty}</p> : (
@@ -289,6 +300,12 @@ function SearchPanel({ playlists, onPlaylistsChanged, play, playingKey }: {
                     <TrackInfo track={track} />
                     <PlayButton title={track.title} playing={playingKey === key} onPlay={() => play(queue, index, false)} />
                     <AddToPlaylist track={track} playlists={playlists} onAdded={onPlaylistsChanged} />
+                    {track.source === "preview" && (
+                      <a className="music-row__full" href={youtubeSearchUrl(fullSongQuery(track))} target="_blank" rel="noopener noreferrer"
+                        aria-label={t.search.fullSongLabel(track.title)}>
+                        {t.search.fullSong}
+                      </a>
+                    )}
                   </li>
                 );
               })}

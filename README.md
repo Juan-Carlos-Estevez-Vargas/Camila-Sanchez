@@ -187,8 +187,13 @@ celular y su computador. El buscador es la Edge Function `music-search`: con
 el secreto `YOUTUBE_API_KEY` (YouTube Data API v3, gratis, unas 100 búsquedas
 al día) trae canciones completas de YouTube; sin él, o si se acaba la cuota del
 día, usa la API pública de iTunes (sin clave), que da la carátula y una vista
-previa de 30 segundos, con un acceso para buscar la versión completa en
-YouTube. Lo que se elige suena en el mismo reproductor flotante de las
+previa de 30 segundos; el aviso dice por qué (falta la clave, se acabó la
+cuota o YouTube falló) y cada vista previa trae **▶ Completa en YouTube ↗**.
+Para que la cuota rinda, cada búsqueda de YouTube se guarda 7 días en
+`music_search_cache` (sólo el SHA-256 del texto, sin quién buscó; nadie la lee
+desde el navegador), así repetirla no gasta cuota. Lo que cada quien buscó y
+la cola del reproductor son sólo suyos: si en el mismo celular entra otra
+cuenta, no los ve (antes la última búsqueda quedaba a la vista). Lo que se elige suena en el mismo reproductor flotante de las
 dedicatorias, y su «De «Mi playlist»» vuelve a abrir el panel. Si la canción de fondo
 (**Super → Ajustes**) es un enlace de YouTube o Spotify, también suena en ese
 reproductor (antes el ♪ no hacía nada con esos enlaces). En una fecha

@@ -595,8 +595,14 @@ Las cabeceras están en `public/_headers` (Netlify) y `vercel.json`; una prueba
   de fondo) que `MiniPlayer` toca con `<audio>`.
 - Puerto `MusicRepository` (`data/ports.ts`): `search`, playlists y sus
   canciones. En Supabase la búsqueda es la Edge Function `music-search`
-  (YouTube Data API con el secreto `YOUTUBE_API_KEY`; si no, iTunes Search API)
-  y las playlists son las tablas `music_playlists` y `music_playlist_songs`
+  (YouTube Data API con el secreto `YOUTUBE_API_KEY`; si no, iTunes Search API,
+  y la respuesta trae `fallback`: `no_key`, `quota` o `error`). Los resultados
+  de YouTube se guardan 7 días en `music_search_cache` (migración
+  `20270102000100`: SHA-256 de la búsqueda, sin texto ni persona, sin
+  políticas: sólo la función con la clave de servicio) para ahorrar cuota.
+  La última búsqueda del panel va con el id de la cuenta y `PlayerContext`
+  vacía la cola cuando cambia la cuenta, así nada de una persona le queda a
+  la otra en el mismo dispositivo. Las playlists son las tablas `music_playlists` y `music_playlist_songs`
   (migración `20261221000200`, RLS sólo para la dueña). En el modo demo
   (`data/demo/demoMusic.ts`) se busca en `DEMO_CATALOG`.
 - Las reglas puras están en `src/domain/music.ts` (`sanitizeTrack`, carátulas

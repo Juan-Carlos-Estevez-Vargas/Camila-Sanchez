@@ -103,13 +103,14 @@ const PlayerContext = createContext<Player | null>(null);
 const straight = (length: number) => Array.from({ length }, (_, i) => i);
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const userId = useAuth().user?.id ?? null;
   const [state, setState] = useState<PlayerState>(EMPTY);
 
-  // Al salir de la cuenta se apaga.
+  // Al salir de la cuenta, o si entra otra persona, se apaga: la cola de una
+  // no le queda sonando a la otra.
   useEffect(() => {
-    if (!user) setState(EMPTY);
-  }, [user]);
+    setState(EMPTY);
+  }, [userId]);
 
   const play = useCallback((tracks: PlayerTrack[], start = 0, options: { shuffle?: boolean } = {}) => {
     if (tracks.length === 0) return;

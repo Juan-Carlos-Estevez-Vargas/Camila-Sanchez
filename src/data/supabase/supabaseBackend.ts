@@ -827,10 +827,13 @@ const dedications: DedicationsRepository = {
 const music: MusicRepository = {
   async search(query) {
     const q = normalizeQuery(query);
-    const result = await invokeFunction<{ provider?: string; tracks?: unknown[] }>("music-search", { query: q });
+    const result = await invokeFunction<{ provider?: string; fallback?: string; tracks?: unknown[] }>("music-search", { query: q });
+    const youtube = result.provider === "youtube";
+    const fallback = result.fallback === "quota" || result.fallback === "error" ? result.fallback : "no_key";
     return {
-      provider: result.provider === "youtube" ? "youtube" : "itunes",
+      provider: youtube ? "youtube" : "itunes",
       tracks: (result.tracks ?? []).flatMap((t) => sanitizeTrack(t) ?? []),
+      ...(youtube ? {} : { fallback }),
     };
   },
   async listPlaylists() {
