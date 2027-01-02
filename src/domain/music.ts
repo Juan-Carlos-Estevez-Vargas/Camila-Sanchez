@@ -49,9 +49,21 @@ export interface MusicPlaylistWithSongs {
 /** De dónde salieron los resultados: YouTube da canciones completas; iTunes, 30 s. */
 export type MusicProvider = "youtube" | "itunes" | "demo";
 
+/**
+ * Por qué salieron vistas previas de iTunes y no YouTube: falta la clave
+ * YOUTUBE_API_KEY, se acabó la cuota del día o YouTube falló.
+ */
+export type MusicFallback = "no_key" | "quota" | "error";
+
 export interface MusicSearchResult {
   provider: MusicProvider;
   tracks: MusicTrack[];
+  fallback?: MusicFallback;
+}
+
+/** Búsqueda en YouTube de la versión completa de una vista previa. */
+export function fullSongQuery(track: Pick<MusicTrack, "title" | "artist">): string {
+  return normalizeQuery(`${track.artist} ${track.title}`);
 }
 
 /** Igual que en la base de datos (migración music_playlists). */

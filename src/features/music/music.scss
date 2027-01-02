@@ -69,6 +69,15 @@
 
   &--feature { background: var(--c-surface-2); }
 
+  // «Completa en YouTube ↗» bajo una vista previa de 30 s de iTunes.
+  &__full {
+    flex: 1 0 100%;
+    order: 1;
+    margin-top: calc(-1 * #{space(2)});
+    padding-left: calc(48px + #{space(3)});
+    font-size: 0.85rem;
+  }
+
   &__art {
     width: 48px;
     height: 48px;
@@ -117,6 +126,7 @@
     gap: space(2);
 
     &__art { width: 40px; height: 40px; }
+    &__full { margin-top: calc(-1 * #{space(1)}); padding-left: calc(40px + #{space(2)}); }
     &__tools .btn { width: 32px; height: 32px; }
   }
 }
@@ -124,6 +134,7 @@
 // Menú «Agregar a…»: debajo de la canción, a todo lo ancho de la fila.
 .music-add {
   flex: 1 0 100%;
+  order: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

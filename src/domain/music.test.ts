@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEMO_CATALOG, formatDuration, hasTrack, isSearchable, moveSong, normalizeQuery, playlistName, safeArtwork,
+  DEMO_CATALOG, formatDuration, fullSongQuery, hasTrack, isSearchable, moveSong, normalizeQuery, playlistName, safeArtwork,
   sanitizeTrack, searchCatalog, sortPlaylists, trackFromLink, type MusicPlaylistWithSongs,
 } from "./music";
 
@@ -97,5 +97,11 @@ describe("utilidades", () => {
 
   it("el catálogo demo es válido", () => {
     for (const track of DEMO_CATALOG) expect(sanitizeTrack(track)).toEqual(track);
+  });
+});
+
+describe("fullSongQuery", () => {
+  it("busca la versión completa por artista y nombre", () => {
+    expect(fullSongQuery({ title: "  Lloro por ti ", artist: "Enrique  Bunbury" })).toBe("Enrique Bunbury Lloro por ti");
   });
 });

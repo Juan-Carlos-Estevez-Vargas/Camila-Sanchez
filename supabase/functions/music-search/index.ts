@@ -9,7 +9,14 @@
  *     diarias), busca videos de música en YouTube: canciones completas.
  *   - Sin ese secreto, o si YouTube falla o se acabó la cuota del día, busca
  *     en la API pública de iTunes (sin clave): trae la carátula y una vista
- *     previa de 30 segundos de cada canción.
+ *     previa de 30 segundos de cada canción. La respuesta dice por qué
+ *     (`fallback`: no_key, quota o error) para que la app lo explique.
+ *
+ * Para que la cuota rinda, los resultados de YouTube se guardan 7 días en
+ * public.music_search_cache, por el SHA-256 de la búsqueda en minúsculas (el
+ * texto no se guarda ni se sabe quién buscó): repetir una búsqueda no gasta
+ * cuota. Esa tabla sólo la lee esta función; nadie puede listar lo que otros
+ * buscaron.
  *
  * La búsqueda se hace aquí (y no en el navegador) para que la clave nunca
  * llegue al navegador y para no abrir la CSP a más servidores.
@@ -28,6 +35,31 @@ const ITUNES_COUNTRY = (Deno.env.get("MUSIC_COUNTRY") ?? "CO").slice(0, 2).toUpp
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
 const LIMIT = 15;
+/** Cuánto vale una búsqueda guardada de YouTube. */
+const CACHE_DAYS = 7;
+
+type Fallback = "no_key" | "quota" | "error";
+
+class QuotaError extends Error {}
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function cached(hash: string): Promise<Track[] | null> {
+  const since = new Date(Date.now() - CACHE_DAYS * 86_400_000).toISOString();
+  const { data, error } = await admin.from("music_search_cache").select("tracks")
+    .eq("query_hash", hash).gt("created_at", since).maybeSingle();
+  if (error) console.error("[music-search] cache", error.message);
+  return Array.isArray(data?.tracks) ? data.tracks as Track[] : null;
+}
+
+async function remember(hash: string, tracks: Track[]): Promise<void> {
+  const { error } = await admin.from("music_search_cache")
+    .upsert({ query_hash: hash, tracks, created_at: new Date().toISOString() });
+  if (error) console.error("[music-search] cache", error.message);
+}
 
 interface Track {
   title: string;
@@ -54,7 +86,11 @@ async function searchYouTube(query: string, signal: AbortSignal): Promise<Track[
     maxResults: String(LIMIT), q: query, key: YOUTUBE_API_KEY,
   });
   const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`, { signal });
-  if (!res.ok) throw new Error(`youtube ${res.status}`);
+  if (!res.ok) {
+    const problem = await res.text().catch(() => "");
+    if (res.status === 403 && /quotaExceeded|dailyLimitExceeded|rateLimitExceeded/.test(problem)) throw new QuotaError("youtube quota");
+    throw new Error(`youtube ${res.status}`);
+  }
   const body = await res.json() as { items?: Array<{ id?: { videoId?: string }; snippet?: { title?: string; channelTitle?: string } }> };
   return (body.items ?? []).flatMap((item) => {
     const id = item.id?.videoId ?? "";
@@ -115,16 +151,22 @@ Deno.serve(async (req) => {
     const query = typeof body.query === "string" ? body.query.replace(/\s+/g, " ").trim().slice(0, 100) : "";
     if (query.length < 2) return json({ error: "Escribe al menos 2 letras." }, 400);
 
-    const signal = AbortSignal.timeout(8000);
+    let fallback: Fallback = "no_key";
     if (YOUTUBE_API_KEY) {
+      const hash = await sha256(query.toLowerCase());
+      const hit = await cached(hash);
+      if (hit) return json({ provider: "youtube", tracks: hit });
       try {
-        return json({ provider: "youtube", tracks: await searchYouTube(query, signal) });
+        const tracks = await searchYouTube(query, AbortSignal.timeout(8000));
+        if (tracks.length) await remember(hash, tracks);
+        return json({ provider: "youtube", tracks });
       } catch (error) {
         // Cuota del día agotada o YouTube caído: sigue con iTunes.
+        fallback = error instanceof QuotaError ? "quota" : "error";
         console.error("[music-search] youtube", error instanceof Error ? error.message : error);
       }
     }
-    return json({ provider: "itunes", tracks: await searchItunes(query, AbortSignal.timeout(8000)) });
+    return json({ provider: "itunes", fallback, tracks: await searchItunes(query, AbortSignal.timeout(8000)) });
   } catch (error) {
     console.error("[music-search]", error instanceof Error ? error.message : error);
     return json({ error: "No se pudo buscar ahora. Inténtalo en un momento." }, 502);
