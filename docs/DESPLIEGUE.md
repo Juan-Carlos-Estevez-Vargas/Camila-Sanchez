@@ -168,7 +168,11 @@ segundos. Para que traiga **canciones completas de YouTube**:
    secreto de Supabase y publica `music-search`.
 
 La cuota gratuita es de 10.000 unidades al día y cada búsqueda gasta 100 (unas
-100 búsquedas diarias). Si se acaba, ese día el buscador vuelve solo a iTunes.
+100 búsquedas diarias) para toda la app, no por persona. Si se acaba, ese día el
+buscador vuelve solo a iTunes y el aviso lo dice. Para que rinda, cada búsqueda
+de YouTube se guarda 7 días (tabla `music_search_cache`) y repetirla no gasta
+cuota. Si las búsquedas dicen «Vistas previas de 30 segundos… todavía no está
+conectado», falta este secreto: créalo y vuelve a ejecutar *Deploy*.
 La clave nunca llega al navegador. Opcional: el secreto de Supabase
 `MUSIC_COUNTRY` (código de 2 letras, `CO` por defecto) cambia el catálogo de
 iTunes.
